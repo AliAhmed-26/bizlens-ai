@@ -10,6 +10,6 @@ def loadVectorStore(file_id):
 
 def vectorStore(chunk, file_id):
     vector_store = loadVectorStore(file_id)
-
+    vector_store.reset_collection()
     vector_store.add_documents(chunk)
     return vector_store

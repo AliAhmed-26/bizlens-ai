@@ -2,8 +2,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from app.services.llm import model, parser
-from retreiver import createRetriever
-from vectorStore import loadVectorStore
+from rag.retreiver import createRetriever
+from rag.vectorStore import loadVectorStore
 
 load_dotenv()
 
@@ -57,3 +57,5 @@ def generateAnswer(question, file_id):
         "response": response,
         "sources": sources
     }
+
+print(generateAnswer("Ahmed khan buy what", 9));

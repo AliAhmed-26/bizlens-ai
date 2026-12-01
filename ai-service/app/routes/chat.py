@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
-from app.services.llm import generateResponse
+# from app.services.llm import generateResponse
+from rag.rag import generateAnswer
 
 
 chat_blueprint = Blueprint("chat", __name__)
@@ -10,12 +11,13 @@ def chat():
     data = request.get_json()
 
     message = data.get("message", "").strip()
+    file_id = data.get("file_id")
     if not message:
         return jsonify({
             "message":"Message is required"}
             ),400
 
-    response_chat = generateResponse(message)
+    response_chat = generateAnswer(message,file_id)
     return jsonify({
         "message": response_chat
     }), 200

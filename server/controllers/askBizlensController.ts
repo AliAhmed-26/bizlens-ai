@@ -8,11 +8,6 @@ export const getChatWithAi = async (req: Request, res: Response) => {
         })
     }
     try {
-        // const response = await ai.models.generateContent({
-        //     model: "gemini-2.5-flash",
-        //     contents: message,
-        // });
-
         const request = await fetch("http://127.0.0.1:8000/chat", {
             method: "POST",
             headers: {

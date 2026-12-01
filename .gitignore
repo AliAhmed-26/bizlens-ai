@@ -48,3 +48,6 @@ __pycache__/
 # User uploaded documents
 
 uploads/
+
+# chroma db
+chroma_db/

@@ -14,7 +14,7 @@ export const getDocumentUpload = async (req: Request, res: Response) => {
                 message: "No file uploaded"
             })
         }
-
+        // read data and parse it in javascript
         const records = await parseFile(req.file.path)
 
         const fileType = path.extname(req.file.originalname).slice(1).toLowerCase();
@@ -38,8 +38,40 @@ export const getDocumentUpload = async (req: Request, res: Response) => {
                     VALUES($1,$2,$3)
                     `, [row.file_id, i + 1, records[i]])
 
+
             }
             await client.query("COMMIT")
+
+            try {
+                const row_python = records.map((record, index) => ({
+                    row_number: index + 1,
+                    row_data: record
+                }))
+                console.log("APi hitted succesfully")
+                const request = await fetch("http://127.0.0.1:8000/ingest", {
+                    method: "POST",
+                    headers: {
+                        "content-type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        rows: row_python,
+                        file_id: row.file_id
+                    })
+                })
+                if (!request.ok) {
+                    throw new Error("Chroma db failed");
+                }
+
+                const response = await request.json()
+
+
+            } catch (error) {
+                return res.status(500).json({
+                    message: error instanceof Error
+                        ? error.message
+                        : "chroma db failedd!"
+                })
+            }
 
             return res.status(200).json({
                 message: "File uploaded successfully",
