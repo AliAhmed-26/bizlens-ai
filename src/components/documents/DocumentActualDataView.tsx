@@ -1,25 +1,39 @@
 "use client";
 
+import { fetchActualData } from "@/services/documentService";
 import { documentMetaDataType } from "@/types/documentMetaDataType";
 import { X, FileSpreadsheet, Rows3, Columns3 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 type DocumentPreviewModalProps = {
     onClose: () => void;
+    file_ID: number
 };
 
-const DocumentActualDataView = ({ onClose }: DocumentPreviewModalProps) => {
+const DocumentActualDataView = ({ onClose, file_ID }: DocumentPreviewModalProps) => {
 
-    const columns = ["Product", "Category", "Quantity", "Price", "Revenue"];
+    type actualDataType = {
+        file_id: number,
+        row_number: number,
+        row_data: Record<string, string | number | null>
+    }
 
-    const rows = [
-        ["Laptop", "Electronics", 12, 85000, 1020000],
-        ["Mouse", "Accessories", 45, 1200, 54000],
-        ["Keyboard", "Accessories", 30, 2500, 75000],
-        ["Monitor", "Electronics", 18, 32000, 576000],
-        ["Headphones", "Accessories", 25, 4500, 112500],
-        ["Mobile", "Electronics", 15, 65000, 975000],
-        ["Printer", "Electronics", 8, 28000, 224000],
-    ];
+    const [actualData, setactualData] = useState<actualDataType[]>([])
+
+    const getActualDataFrontend = async (id: number) => {
+        const response = await fetchActualData(id)
+        // console.log(response)
+        setactualData(response.actualData)
+    }
+
+    const columns = actualData.length > 0 ? Object.keys(actualData[0].row_data) : []
+
+
+    useEffect(() => {
+        getActualDataFrontend(file_ID)
+    }, [])
+
+
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -62,7 +76,7 @@ const DocumentActualDataView = ({ onClose }: DocumentPreviewModalProps) => {
 
                         <div>
                             <p className="text-xs text-gray-500">Total Rows</p>
-                            <p className="font-semibold text-gray-800">{rows.length}</p>
+                            <p className="font-semibold text-gray-800">{actualData.length}</p>
                         </div>
                     </div>
 
@@ -96,17 +110,17 @@ const DocumentActualDataView = ({ onClose }: DocumentPreviewModalProps) => {
                         </thead>
 
                         <tbody>
-                            {rows.map((row, rowIndex) => (
+                            {actualData.map((row, rowIndex) => (
                                 <tr
                                     key={rowIndex}
                                     className="transition hover:bg-blue-50"
                                 >
-                                    {row.map((cell, cellIndex) => (
+                                    {columns.map((col, cellIndex) => (
                                         <td
                                             key={cellIndex}
                                             className="border border-gray-200 px-5 py-3 text-sm text-gray-600"
                                         >
-                                            {cell}
+                                            {row.row_data[col]}
                                         </td>
                                     ))}
                                 </tr>
@@ -121,7 +135,7 @@ const DocumentActualDataView = ({ onClose }: DocumentPreviewModalProps) => {
                 <div className="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-4">
 
                     <p className="text-sm text-gray-500">
-                        Showing {rows.length} records
+                        Showing {actualData.length} records
                     </p>
 
                     <button

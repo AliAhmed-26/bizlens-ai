@@ -20,6 +20,7 @@ type documentsTableProps = {
 const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTableProps) => {
 
 
+    const [idState, setIdState] = useState<number>(0)
     const [isViewOpen, setIsViewOpen] = useState<boolean>(false)
 
 
@@ -157,7 +158,9 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
                                 <td className="px-5 py-4">
                                     <div className="flex items-center gap-2">
                                         <button className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-indigo-50 hover:text-indigo-600"
-                                            onClick={() => { setIsViewOpen(true) }}
+                                            onClick={() => { setIsViewOpen(true)
+                                                setIdState(document.file_id)
+                                             }}
                                         >
                                             <Eye size={16} />
                                         </button>
@@ -176,8 +179,11 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
 
                 {isViewOpen && (
                     <DocumentActualDataView onClose={() => { setIsViewOpen(false) }}
+                    file_ID = {idState}
                     />
                 )}
+
+                
 
             </div>
 
