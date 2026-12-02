@@ -10,14 +10,14 @@ chat_blueprint = Blueprint("chat", __name__)
 def chat():
     data = request.get_json()
 
-    message = data.get("message", "").strip()
-    file_id = data.get("file_id")
+    message = data.get("message", "")
+    business_id = data.get("business_id")
     if not message:
         return jsonify({
             "message":"Message is required"}
             ),400
 
-    response_chat = generateAnswer(message,file_id)
+    response_chat = generateAnswer(message,business_id)
     return jsonify({
         "message": response_chat
     }), 200

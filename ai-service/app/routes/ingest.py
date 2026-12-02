@@ -11,16 +11,16 @@ def ingestRoute():
     data = request.get_json()
 
     rows = data.get("rows")
-    file_id = data.get("file_id")
+    business_id = data.get("business_id")
     print("python ingest api working")
-    if not rows or not file_id:
+    if not rows or not business_id:
         return jsonify({
-            "message":"Rows and file_id are required"}
+            "message":"Rows and business_id are required"}
             ),400
 
 # This is inputting full document so there is no naming inconsistency with documentUploadContoller:55
-    vector_store_route = ingestFile(rows,file_id)
+    vector_store_route = ingestFile(rows,business_id)
     return jsonify({
         "message": "File successfully ingested",
-        "file_id":file_id
+        "business_id":business_id
     }), 200

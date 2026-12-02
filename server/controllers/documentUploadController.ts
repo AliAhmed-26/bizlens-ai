@@ -24,7 +24,7 @@ export const getDocumentUpload = async (req: Request, res: Response) => {
             const result = await client.query(`
                 INSERT INTO uploaded_files (business_id, file_name, stored_name, file_path, file_type,file_size, row_count)
                 VALUES ($1, $2, $3,$4,$5,$6,$7)
-                RETURNING file_id, processing_status
+                RETURNING file_id, business_id, processing_status
                 `, [1, req.file.originalname, req.file.filename, req.file.path, fileType, req.file.size, records.length])
 
             const row = result.rows[0]
@@ -55,7 +55,7 @@ export const getDocumentUpload = async (req: Request, res: Response) => {
                     },
                     body: JSON.stringify({
                         rows: row_python,
-                        file_id: row.file_id
+                        business_id: row.business_id
                     })
                 })
                 if (!request.ok) {

@@ -29,8 +29,8 @@ prompt = ChatPromptTemplate.from_messages(
 chain = prompt | model | parser
 
 
-def generateAnswer(question, file_id):
-    retriever = createRetriever(loadVectorStore(file_id))
+def generateAnswer(question, business_id):
+    retriever = createRetriever(loadVectorStore(business_id))
     docs = retriever.invoke(question)
 
     context = "\n\n".join(
@@ -48,7 +48,7 @@ def generateAnswer(question, file_id):
 
     for doc in docs:
         sources.append({
-            "file_id": doc.metadata.get("file_id"),
+            "business_id": doc.metadata.get("business_id"),
             "row_number": doc.metadata.get("row_number"),
             "content": doc.page_content
         })

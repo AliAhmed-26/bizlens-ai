@@ -1,7 +1,9 @@
 import { Response, Request } from "express";
 export const getChatWithAi = async (req: Request, res: Response) => {
-    const { message } = req.body
+    const { message, business_id } = req.body
 
+    console.log("business_id: ",business_id)
+    console.log("message: ",message)
     if (!message || typeof message !== "string" || !message.trim()) {
         return res.status(400).json({
             message: "Message is required"
@@ -14,7 +16,8 @@ export const getChatWithAi = async (req: Request, res: Response) => {
                 "content-type": "application/json"
             },
             body: JSON.stringify({
-                message: message
+                message: message,
+                business_id                
             })
         })
 
