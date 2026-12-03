@@ -6,20 +6,27 @@ import dashboardRoutes from "./routes/dashboardRoutes.js"
 import analyticsRoutes from "./routes/analyticsRoutes.js"
 import askBizlensRoutes from "./routes/askBizlensRoutes.js"
 import documentRoutes from "./routes/documentRoutes.js"
+import signupRoutes from "./routes/signupRoutes.js"
 import cors from "cors"
+import cookieParser from "cookie-parser";
 
 
 const app = express();
 
-app.use(cors())
+app.use(cors({
+  origin: "http://localhost:3000",
+  credentials: true
+}))
+app.use(cookieParser());
 app.use(express.json())
 
 app.use("/api/businesses", businessRoutes)
 app.use("/api/products", productRoutes)
 app.use("/api/dashboard", dashboardRoutes)
 app.use("/api/analytics", analyticsRoutes)
-app.use("/api/ask_bizlens",askBizlensRoutes)
-app.use("/api/document",documentRoutes)
+app.use("/api/ask_bizlens", askBizlensRoutes)
+app.use("/api/document", documentRoutes)
+app.use("/api/auth", signupRoutes)
 
 app.get("/", (req, res) => {
   res.json({

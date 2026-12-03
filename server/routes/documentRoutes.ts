@@ -1,6 +1,6 @@
 import express from "express"
 import { getDocumentUpload } from "../controllers/documentUploadController.js"
-import upload from "../config/multer.js"
+import upload from "../config/multerMiddleware.js"
 import { getDocumentActualData, getDocumentMetaData } from "../controllers/documentGetController.js"
 import { getDocumentDelete } from "../controllers/documentDeleteController.js"
 

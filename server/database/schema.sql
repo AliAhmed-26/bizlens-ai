@@ -6,6 +6,7 @@ DROP TABLE IF EXISTS customers CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
 DROP TABLE IF EXISTS businesses CASCADE;
+DROP TABLE IF EXISTS users CASCADE
 
 
 CREATE TABLE businesses (
@@ -113,4 +114,14 @@ CREATE TABLE uploaded_file_rows (
         ON DELETE CASCADE,
 
     UNIQUE (file_id, row_number)
+);
+
+CREATE TABLE users(
+	user_id SERIAL PRIMARY KEY,
+	business_id INTEGER NOT NULL,
+	name VARCHAR(190) NOT NULL,
+	email VARCHAR(255) UNIQUE NOT NULL,
+	password VARCHAR(255) NOT NULL,
+	user_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 );
