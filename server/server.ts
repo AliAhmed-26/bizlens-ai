@@ -6,7 +6,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js"
 import analyticsRoutes from "./routes/analyticsRoutes.js"
 import askBizlensRoutes from "./routes/askBizlensRoutes.js"
 import documentRoutes from "./routes/documentRoutes.js"
-import signupRoutes from "./routes/signupRoutes.js"
+import signupRoutes from "./routes/AuthRoutes.js"
 import cors from "cors"
 import cookieParser from "cookie-parser";
 
