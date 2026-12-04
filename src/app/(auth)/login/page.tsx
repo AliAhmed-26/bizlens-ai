@@ -47,7 +47,7 @@ export default function LoginPage() {
 
             await fetchLogin(email, password);
 
-            router.push("/dashboard");
+            router.replace("/dashboard");
 
         } catch (error) {
 
