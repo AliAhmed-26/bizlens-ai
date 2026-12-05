@@ -15,7 +15,7 @@ import {
 const SalesByCategory = () => {
 
   type salesCategoryType = {
-    category_name: string,
+    product_name: string,
     total_sales: number,
     sales_percentage: number
   }
@@ -28,19 +28,18 @@ const SalesByCategory = () => {
     const showSalesByCategory = async () => {
       const response = await fetchSalesByCategory()
 
-      console.log("Sales by Category:", response)
-      setSalesByCategoryUseState(response)
+      const formattedData = response.map((item: any) => ({
+        ...item,
+        total_sales: Number(item.total_sales),
+        sales_percentage: Number(item.sales_percentage)
+      }))
+
+      setSalesByCategoryUseState(formattedData)
     }
 
     showSalesByCategory()
   }, [])
 
-  // const categoryData = [
-  //   { name: "Footwear", value: 38 },
-  //   { name: "Apparel", value: 29 },
-  //   { name: "Accessories", value: 21 },
-  //   { name: "Outerwear", value: 12 },
-  // ]
 
   const colors = [
     "#4f46e5",
@@ -59,7 +58,7 @@ const SalesByCategory = () => {
             <Pie
               data={salesByCategoryUseState}
               dataKey="total_sales"
-              nameKey="category_name"
+              nameKey="product_name"
               innerRadius={45}
               outerRadius={62}
               paddingAngle={3}
@@ -99,7 +98,7 @@ const SalesByCategory = () => {
               />
 
               <span className="text-small">
-                {category.category_name}
+                {category.product_name}
               </span>
             </div>
 

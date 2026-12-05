@@ -73,6 +73,7 @@ export const signup = async (req: Request, res: Response) => {
         const secret = process.env.JWT_SECRET;
 
         if (!secret) {
+            
             throw new Error("JWT_SECRET is not configured");
         }
 
@@ -89,7 +90,7 @@ export const signup = async (req: Request, res: Response) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000,
+            maxAge: 150 * 60 * 1000,
             path: "/"
         });
 

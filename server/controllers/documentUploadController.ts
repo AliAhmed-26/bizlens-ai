@@ -3,8 +3,10 @@ import pool from "../config/db.js";
 import path from "path";
 import fs from "fs"
 import { parseFile } from "../utils/fileParser.js";
+import { AuthRequest } from "../config/authMiddleware.js";
 
-export const getDocumentUpload = async (req: Request, res: Response) => {
+export const getDocumentUpload = async (req: AuthRequest, res: Response) => {
+    const business_id = req.user?.business_id
     const client = await pool.connect()
     try {
         await client.query("BEGIN")
@@ -25,7 +27,7 @@ export const getDocumentUpload = async (req: Request, res: Response) => {
                 INSERT INTO uploaded_files (business_id, file_name, stored_name, file_path, file_type,file_size, row_count)
                 VALUES ($1, $2, $3,$4,$5,$6,$7)
                 RETURNING file_id, business_id, processing_status
-                `, [1, req.file.originalname, req.file.filename, req.file.path, fileType, req.file.size, records.length])
+                `, [business_id, req.file.originalname, req.file.filename, req.file.path, fileType, req.file.size, records.length])
 
             const row = result.rows[0]
 

@@ -71,7 +71,7 @@ export const login = async (req: Request, res: Response) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
-            maxAge: 15 * 60 * 1000,
+            maxAge: 150 * 60 * 1000,
             path: "/"
         });
 

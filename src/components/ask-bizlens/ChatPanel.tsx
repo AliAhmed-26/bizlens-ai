@@ -20,13 +20,12 @@ export default function ChatPanel() {
     const [messages, setMessages] = useState<messagesType[]>([])
     const [isLoading, setIsLoading] = useState(false)
     const [inputMessage, setInputMessage] = useState<string>("")
-    const business_id = 1;
 
-    const showChatWithAi = async (message: string, business_id: number) => {
+    const showChatWithAi = async (message: string) => {
 
         try {
             setInputMessage("")
-            const response = await fetchchatWithAi(message, business_id)
+            const response = await fetchchatWithAi(message)
             console.log("API response:", response);
             const aiMessage: messagesType = {
                 role: "assistant",
@@ -43,7 +42,7 @@ export default function ChatPanel() {
     }
 
 
-    const handleSubmit = async (question: string, business_id: number) => {
+    const handleSubmit = async (question: string) => {
 
 
         if (!question.trim() || isLoading) {
@@ -58,7 +57,7 @@ export default function ChatPanel() {
         }
 
         setMessages((prev) => [...prev, userMessages])
-        await showChatWithAi(question, business_id)
+        await showChatWithAi(question)
     }
 
 
@@ -115,7 +114,7 @@ export default function ChatPanel() {
                                         className="group flex min-h-20 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left "
                                         onClick={() => {
 
-                                            handleSubmit(question, business_id)
+                                            handleSubmit(question)
                                         }}
                                         disabled={isLoading}
                                     >
@@ -200,7 +199,7 @@ export default function ChatPanel() {
                             onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                     e.preventDefault()
-                                    handleSubmit(inputMessage, business_id)
+                                    handleSubmit(inputMessage)
                                 }
                             }}
                         />
@@ -210,7 +209,7 @@ export default function ChatPanel() {
                             aria-label="Send message"
                             // className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-700"
                             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-                            onClick={() => { handleSubmit(inputMessage, business_id) }}
+                            onClick={() => { handleSubmit(inputMessage) }}
                             disabled={!inputMessage.trim() || isLoading}
                         >
                             {isLoading ? (

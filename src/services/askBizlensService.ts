@@ -1,4 +1,4 @@
-export const fetchchatWithAi = async (message: string, business_id: number) => {
+export const fetchchatWithAi = async (message: string) => {
 
     const request_chat_with_ai = await fetch("http://localhost:5000/api/ask_bizlens/chat", {
         method: "POST",
@@ -7,8 +7,7 @@ export const fetchchatWithAi = async (message: string, business_id: number) => {
         },
 
         body: JSON.stringify({
-            message: message,
-            business_id
+            message: message
         })
     })
     const response_chat_with_ai = await request_chat_with_ai.json()

@@ -2,43 +2,6 @@
 import { fetchRecentOrders } from "@/services/dashboardService"
 import { useEffect, useState } from "react"
 
-const recentOrders = [
-    {
-        id: "#ORD-9812",
-        name: "Sarah Mitchell",
-        total_amount: "$248.00",
-        status: "Delivered",
-        order_date: "Sep 19",
-    },
-    {
-        id: "#ORD-9811",
-        name: "James Okafor",
-        total_amount: "$89.90",
-        status: "Processing",
-        order_date: "Sep 19",
-    },
-    {
-        id: "#ORD-9810",
-        name: "Lena Müller",
-        total_amount: "$412.50",
-        status: "Shipped",
-        order_date: "Sep 18",
-    },
-    {
-        id: "#ORD-9809",
-        name: "David Park",
-        total_amount: "$67.00",
-        status: "Delivered",
-        order_date: "Sep 18",
-    },
-    {
-        id: "#ORD-9808",
-        name: "Amara Singh",
-        total_amount: "$195.00",
-        status: "Cancelled",
-        order_date: "Sep 17",
-    },
-]
 
 const statusStyles = {
     Delivered: "bg-emerald-50 text-emerald-700",
@@ -56,26 +19,31 @@ const arr = [
     "Date"
 ]
 type recentOrdersType = {
-    id : number,
-    name : string,
-    total_amount : number,
+    id: number,
+    name: string,
+    total_amount: number,
     status: string,
     order_date: Date
 }
 
 const RecentOrders = () => {
     const [dashboardRecentOrders, setDashboardRecentOrders] = useState<recentOrdersType[]>([])
+    const [showAll, setShowAll] = useState(false)
+
 
     useEffect(() => {
-      const showRecentOrders = async()=>{
-        const response = await fetchRecentOrders()
-        console.log(response)
-        setDashboardRecentOrders(response)
-      }
+        const showRecentOrders = async () => {
+            const response = await fetchRecentOrders()
+            console.log(response)
+            setDashboardRecentOrders(response)
+        }
 
-      showRecentOrders()
+        showRecentOrders()
     }, [])
-    
+
+    const visibleOrders = showAll
+        ? dashboardRecentOrders
+        : dashboardRecentOrders.slice(0, 5)
     return (
         <section className="rounded-xl border border-border bg-white p-5">
 
@@ -84,10 +52,6 @@ const RecentOrders = () => {
                 <h2 className="text-body font-semibold ">
                     Recent Orders
                 </h2>
-
-                <button className="text-small text-purple">
-                    View all →
-                </button>
             </div>
 
             {/* Table */}
@@ -108,12 +72,12 @@ const RecentOrders = () => {
                 </thead>
 
                 <tbody>
-                    {dashboardRecentOrders.map((order) => (
+                    {visibleOrders.map((order) => (
                         <tr
                             key={order.id}
-                            className="border-b border-border last:border-0"
+                            className="border-b border-border last:border-0 "
                         >
-                            <td className="py-3 text-small text-purple font-bold ">
+                            <td className="py-3 text-small text-purple font-bold">
                                 {`#ORD-${order.id.toString().padStart(4, "0")}`}
                             </td>
 
@@ -121,7 +85,7 @@ const RecentOrders = () => {
                                 {order.name}
                             </td>
 
-                            <td className="py-3 font-mono text-small font-semibold ">
+                            <td className="py-5 font-mono text-small font-semibold ">
                                 {`$${order.total_amount.toLocaleString("en-US", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
@@ -137,7 +101,7 @@ const RecentOrders = () => {
                             </td>
 
                             <td className="py-3 text-small text-gray">
-                                {new Date(order.order_date).toLocaleDateString("en-US",{
+                                {new Date(order.order_date).toLocaleDateString("en-US", {
                                     month: "short",
                                     day: "numeric"
                                 })}
@@ -146,6 +110,16 @@ const RecentOrders = () => {
                     ))}
                 </tbody>
             </table>
+            {dashboardRecentOrders.length > 5 && (
+                <div className="mt-3 border-t border-border pt-3 text-center">
+                    <button
+                        onClick={() => setShowAll(!showAll)}
+                        className="text-small font-medium text-purple"
+                    >
+                        {showAll ? "Show less ↑" : "Show more ↓"}
+                    </button>
+                </div>
+            )}
 
         </section>
     )

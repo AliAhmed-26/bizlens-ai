@@ -1,6 +1,8 @@
 import { Response, Request } from "express";
-export const getChatWithAi = async (req: Request, res: Response) => {
-    const { message, business_id } = req.body
+import { AuthRequest } from "../config/authMiddleware.js";
+export const getChatWithAi = async (req: AuthRequest, res: Response) => {
+    const { message } = req.body
+    const business_id  = req.user?.business_id
 
     console.log("business_id: ",business_id)
     console.log("message: ",message)
@@ -17,7 +19,7 @@ export const getChatWithAi = async (req: Request, res: Response) => {
             },
             body: JSON.stringify({
                 message: message,
-                business_id                
+                business_id           
             })
         })
 

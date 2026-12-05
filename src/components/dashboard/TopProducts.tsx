@@ -4,33 +4,6 @@ import { fetchTopProducts } from "@/services/dashboardService"
 import { useEffect, useState } from "react"
 import { AreaChart, Area, ResponsiveContainer } from "recharts"
 
-const products = [
-    {
-        name: "Air Max Pro Sneakers",
-        revenue: "$62,340",
-        units: 842,
-        trend: [540, 610, 680, 720, 780, 820, 842],
-    },
-    {
-        name: "Leather Crossbody Bag",
-        revenue: "$46,890",
-        units: 521,
-        trend: [380, 400, 440, 460, 490, 510, 521],
-    },
-    {
-        name: "Slim Fit Oxford Shirt",
-        revenue: "$28,530",
-        units: 634,
-        trend: [710, 690, 680, 660, 650, 640, 634],
-    },
-    {
-        name: "Classic Canvas Backpack",
-        revenue: "$31,280",
-        units: 391,
-        trend: [290, 310, 340, 355, 370, 380, 391],
-    },
-]
-
 type topProductType = {
     product_name: string,
     total_quantity: number,
@@ -40,16 +13,20 @@ type topProductType = {
 const TopProducts = () => {
 
     const [dashboardTopProducts, setDashboardTopProducts] = useState<topProductType[]>([])
+    const [showAll, setShowAll] = useState(false)
 
     useEffect(() => {
-      const showTopProducts = async()=>{
-        const response = await fetchTopProducts()
-        console.log(response)
-        setDashboardTopProducts(response)
-      }
-      showTopProducts()
+        const showTopProducts = async () => {
+            const response = await fetchTopProducts()
+            console.log(response)
+            setDashboardTopProducts(response)
+        }
+        showTopProducts()
     }, [])
-    
+    const visibleProducts = showAll
+        ? dashboardTopProducts
+        : dashboardTopProducts.slice(0, 5)
+
     return (
         <section className="rounded-xl border border-border bg-white p-5">
 
@@ -58,15 +35,11 @@ const TopProducts = () => {
                 <h2 className="font-semibold text-body">
                     Top Products
                 </h2>
-
-                <button className="text-small text-purple">
-                    View all →
-                </button>
             </div>
 
             {/* Products */}
             <div>
-                {dashboardTopProducts.map((product, index) => (
+                {visibleProducts.map((product, index) => (
                     <div
                         key={product.product_name}
                         className="flex items-center gap-3 border-t border-border py-3 first:border-t-0"
@@ -87,24 +60,6 @@ const TopProducts = () => {
                             </p>
                         </div>
 
-                        {/* Sparkline */}
-                        {/* <div className="h-8 w-16 shrink-0">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart
-                                    data={product.trend.map((value) => ({ value }))}
-                                >
-                                    <Area
-                                        type="linear"
-                                        dataKey="value"
-                                        stroke="#4f46e5"
-                                        strokeWidth={1.5}
-                                        fill="none"
-                                        dot={false}
-                                    />
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        </div> */}
-
                         {/* Revenue */}
                         <div className="w-20 shrink-0 text-right">
                             <p className="text-body font-bold">
@@ -114,9 +69,20 @@ const TopProducts = () => {
                                 })}`}
                             </p>
                         </div>
+
                     </div>
                 ))}
             </div>
+            {dashboardTopProducts.length > 5 && (
+                <div className="mt-3 border-t border-border pt-3 text-center">
+                    <button
+                        onClick={() => setShowAll(!showAll)}
+                        className="text-small font-medium text-purple"
+                    >
+                        {showAll ? "Show less ↑" : "Show more ↓"}
+                    </button>
+                </div>
+            )}
 
         </section>
     )
