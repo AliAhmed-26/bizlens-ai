@@ -29,8 +29,9 @@ export const fetchActualData = async (fileId: number) => {
     return response_actualData
 }
 
-export const fetchDeleteData = async (fileId: number) => {
-    const request_deleteData = await fetch(`http://localhost:5000/api/document/delete/${fileId}`, {
+export const fetchDeleteData = async (fileID: number) => {
+    console.log("FIle_Id: ",fileID)
+    const request_deleteData = await fetch(`http://localhost:5000/api/document/delete/${fileID}`, {
         method: "DELETE",
         credentials: "include",
     })
@@ -39,3 +40,18 @@ export const fetchDeleteData = async (fileId: number) => {
 
     return response
 }
+
+
+export const fetchDocumentsKPIs = async () => {
+
+    const request = await fetch(
+        "http://localhost:5000/api/document/documents-kpis",
+        {
+            credentials: "include"
+        }
+    );
+
+    const response = await request.json();
+
+    return response;
+};

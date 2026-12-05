@@ -27,7 +27,6 @@ const RevenueChart = () => {
         const showChartRevenue = async () => {
             const response = await fetchDashboardChartRevenue()
             setDashboardChartRevenue(response)
-            console.log("Response: ", response)
 
         }
         showChartRevenue()

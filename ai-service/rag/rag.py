@@ -57,5 +57,3 @@ def generateAnswer(question, business_id):
         "response": response,
         "sources": sources
     }
-
-print(generateAnswer("Ahmed khan buy what", 9));

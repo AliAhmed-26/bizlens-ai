@@ -12,7 +12,6 @@ def ingestRoute():
 
     rows = data.get("rows")
     business_id = data.get("business_id")
-    print("python ingest api working")
     if not rows or not business_id:
         return jsonify({
             "message":"Rows and business_id are required"}

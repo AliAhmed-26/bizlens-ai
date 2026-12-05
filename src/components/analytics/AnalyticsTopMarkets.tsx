@@ -22,7 +22,6 @@ export default function AnalyticsTopMarkets() {
   useEffect(() => {
     const showAnalyticsTopMarketRevenue = async () => {
       const response = await fetchAnalyticsTopMarketsRevenue()
-      console.log("Response",response)
       setTopMarketState(response)
     }
     showAnalyticsTopMarketRevenue()

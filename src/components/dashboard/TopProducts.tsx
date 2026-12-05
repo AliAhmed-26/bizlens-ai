@@ -18,7 +18,6 @@ const TopProducts = () => {
     useEffect(() => {
         const showTopProducts = async () => {
             const response = await fetchTopProducts()
-            console.log(response)
             setDashboardTopProducts(response)
         }
         showTopProducts()

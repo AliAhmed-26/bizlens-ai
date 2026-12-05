@@ -2,8 +2,9 @@ export const fetchchatWithAi = async (message: string) => {
 
     const request_chat_with_ai = await fetch("http://localhost:5000/api/ask_bizlens/chat", {
         method: "POST",
+        credentials: "include",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         },
 
         body: JSON.stringify({

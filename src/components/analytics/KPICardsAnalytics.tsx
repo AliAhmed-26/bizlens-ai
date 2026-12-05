@@ -22,9 +22,6 @@ const KPICardsAnalytics = ({ activeTimeLine }: KPICardsAnalyticsProps) => {
   useEffect(() => {
     const showAnalyticsKpis = async () => {
       const response = await fetchAnalyticsKPIS(activeTimeLine)
-      console.log("activeTimeLine:", activeTimeLine)
-
-      console.log("Analytics KPIs:", response)
 
       setAnalyticsKpis(response)
     }

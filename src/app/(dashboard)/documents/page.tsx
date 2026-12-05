@@ -1,4 +1,5 @@
 "use client"
+
 import DocumentsHeader from '@/components/documents/DocumentsHeader'
 import DocumentsTable from '@/components/documents/DocumentsTable'
 import DocumentsUpload from '@/components/documents/DocumentsUpload'
@@ -7,31 +8,47 @@ import { fetchMetaData } from '@/services/documentService'
 import { documentMetaDataType } from '@/types/documentMetaDataType'
 import { useEffect, useState } from 'react'
 
-const page = () => {
+const Page = () => {
 
-  
+    const [documentMetaData, setDocumentMetaData] = useState<documentMetaDataType[]>([])
+    const [refreshKpis, setRefreshKpis] = useState(0)
 
+    const showDocumentMetaData = async () => {
+        try {
+            const res = await fetchMetaData()
 
-  const [documentMetaData, setDocumentMetaData] = useState<documentMetaDataType[]>([])
+            setDocumentMetaData(res.metaData)
 
+            // KPI component ko refresh signal
+            setRefreshKpis(prev => prev + 1)
 
-  const showDocumentMetaData = async () => {
-    const res = await fetchMetaData()
-    setDocumentMetaData(res.metaData)
-  }
+        } catch (error) {
+            console.log("Document Metadata Error:", error)
+        }
+    }
 
-  useEffect(() => {
-    showDocumentMetaData()
-  }, [])
+    useEffect(() => {
+        showDocumentMetaData()
+    }, [])
 
-  return (
-    <div className="flex flex-col gap-6">
-      <DocumentsHeader />
-      <KPICardsDocuments />
-      <DocumentsUpload onUploadSuccess={showDocumentMetaData} />
-      <DocumentsTable documentMetaData={documentMetaData} onDeleteSuccess={showDocumentMetaData} />
-    </div>
-  )
+    return (
+        <div className="flex flex-col gap-6">
+
+            <DocumentsHeader />
+
+            <KPICardsDocuments refreshTrigger={refreshKpis} />
+
+            <DocumentsUpload
+                onUploadSuccess={showDocumentMetaData}
+            />
+
+            <DocumentsTable
+                documentMetaData={documentMetaData}
+                onDeleteSuccess={showDocumentMetaData}
+            />
+
+        </div>
+    )
 }
 
-export default page
+export default Page

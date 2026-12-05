@@ -1,32 +1,67 @@
-import React from 'react'
-import KPICards from '../KPICards'
+"use client"
 
-const KPICardsDocuments = () => {
+import React, { useEffect, useState } from 'react'
+import KPICards from '../KPICards'
+import { fetchDocumentsKPIs } from '@/services/documentService'
+
+type documentsKpiType = {
+    total_documents: number,
+    processed_documents: number,
+    total_records: number,
+    failed_documents: number
+}
+
+type KPICardsDocumentsProps = {
+    refreshTrigger: number
+}
+
+const KPICardsDocuments = ({ refreshTrigger }: KPICardsDocumentsProps) => {
+
+    const [documentsKpis, setDocumentsKpis] = useState<documentsKpiType | null>(null)
+
+    useEffect(() => {
+
+        const showDocumentsKpis = async () => {
+
+            try {
+                const response = await fetchDocumentsKPIs()
+
+                console.log("Documents KPIs:", response)
+
+                setDocumentsKpis(response)
+
+            } catch (error) {
+                console.log("Documents KPIs Error:", error)
+            }
+        }
+
+        showDocumentsKpis()
+
+    }, [refreshTrigger])
+
     const kpis = [
         {
             title: "Total Documents",
-            // value: `$${Number(dashboardStats.total_revenue).toLocaleString()}`,
-            value: "8", 
+            value: documentsKpis ? documentsKpis.total_documents.toLocaleString() : "Loading...",
             change: "",
         },
         {
-            title: "Processed",
-            // value: Number(dashboardStats.total_orders).toLocaleString(),
-            value: "5",
+            title: "Processed Documents",
+            value: documentsKpis ? documentsKpis.processed_documents.toLocaleString() : "Loading...",
             change: "",
         },
         {
-            title: "Total Size",
-            // value: `$${Number(dashboardStats.average_order_value).toLocaleString()}`,
-            value: "13.4 MB",
+            title: "Total Records",
+            value: documentsKpis ? documentsKpis.total_records.toLocaleString() : "Loading...",
             change: "",
         },
         {
-            title: "Storage Used",
-            value: "8.2 / 20 GB",
-            change: ""
+            title: "Failed Documents",
+            value: documentsKpis ? documentsKpis.failed_documents.toLocaleString() : "Loading...",
+            change: "",
         },
     ]
+
     return (
         <div>
             <KPICards kpis={kpis} />

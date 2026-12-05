@@ -34,7 +34,6 @@ const RecentOrders = () => {
     useEffect(() => {
         const showRecentOrders = async () => {
             const response = await fetchRecentOrders()
-            console.log(response)
             setDashboardRecentOrders(response)
         }
 

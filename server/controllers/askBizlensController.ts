@@ -4,8 +4,6 @@ export const getChatWithAi = async (req: AuthRequest, res: Response) => {
     const { message } = req.body
     const business_id  = req.user?.business_id
 
-    console.log("business_id: ",business_id)
-    console.log("message: ",message)
     if (!message || typeof message !== "string" || !message.trim()) {
         return res.status(400).json({
             message: "Message is required"

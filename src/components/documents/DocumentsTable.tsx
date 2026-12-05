@@ -33,7 +33,6 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
     }
 
     useEffect(() => {
-
     }, [documentMetaData])
 
     return (

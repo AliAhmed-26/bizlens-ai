@@ -23,7 +23,6 @@ const PerformanceTrend = ({ activeTimeLine }: performanceTrendProp) => {
     useEffect(() => {
         const showAnalyticsOrders = async () => {
             const response = await fetchAnalyticsOrders(activeTimeLine)
-            console.log("showAnalyticsOrders", response)
             setAnalyticsOrders(response)
         }
         showAnalyticsOrders()

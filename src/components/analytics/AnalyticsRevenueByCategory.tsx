@@ -30,7 +30,6 @@ export default function AnalyticsRevenueByCategory() {
     useEffect(() => {
         const showAnalyticsRevenuCategory = async () => {
             const response = await fetchAnalyticsRevenueCategory()
-            console.log(response)
             setRevenueCategoryState(response)
         }
         showAnalyticsRevenuCategory()
