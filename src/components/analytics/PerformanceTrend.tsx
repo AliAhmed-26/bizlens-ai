@@ -8,13 +8,13 @@ type performanceTrendProp = {
     activeTimeLine: string
 }
 
-const PerformanceTrend = ({ activeTimeLine }:performanceTrendProp) => {
+const PerformanceTrend = ({ activeTimeLine }: performanceTrendProp) => {
 
     type analyticsOrdersType = {
         date: string,
-        revenue_per_day: number,
-        order_per_day: number,
-        aov: number
+        revenue_per_day: string,
+        order_per_day: string,
+        aov: string
     }
 
     const [activeMetricAnalytics, setActiveMetricAnalytics] = useState("Orders")
@@ -23,7 +23,7 @@ const PerformanceTrend = ({ activeTimeLine }:performanceTrendProp) => {
     useEffect(() => {
         const showAnalyticsOrders = async () => {
             const response = await fetchAnalyticsOrders(activeTimeLine)
-            console.log(response)
+            console.log("showAnalyticsOrders", response)
             setAnalyticsOrders(response)
         }
         showAnalyticsOrders()

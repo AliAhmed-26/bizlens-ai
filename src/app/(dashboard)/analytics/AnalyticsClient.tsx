@@ -19,7 +19,7 @@ const AnalyticsClient = () => {
                 activeMetricAnalytics={activeTimeLine}
                 onMetricChange={setActiveTimeLine}
             />
-            <KPICardsAnalytics />
+            <KPICardsAnalytics activeTimeLine={activeTimeLine}/>
             <PerformanceTrend activeTimeLine={activeTimeLine} />
             <div className='grid grid-cols-2 gap-4'>
                 <AnalyticsRevenueByCategory />

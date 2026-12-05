@@ -30,13 +30,11 @@ export default function AnalyticsTopMarkets() {
 
   return (
     <div className="rounded-[14px] border border-border bg-white p-5">
-      <h3 className="text-base font-semibold ">
-        Top Markets by Revenue
+      <h3 className="text-base font-semibold mb-5">
+        Top Customers by Revenue
       </h3>
 
-      <p className="mb-5 mt-1 text-small ">
-        Geographic distribution
-      </p>
+  
 
       <div className="space-y-5">
         {topMarketState.map((market, index) => (
