@@ -1,11 +1,32 @@
-import React from "react";
+"use client"
+import React, { useState } from "react";
 import {
     Search,
     Bell,
     ChevronDown,
+    LogOut,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { logoutUser } from "@/services/logoutService";
 
 const TopBar = () => {
+    const router = useRouter();
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+    const handleLogout = async () => {
+        try {
+            setIsLoggingOut(true);
+
+            await logoutUser();
+
+            router.replace("/login");
+
+        } catch (error) {
+            console.log("Logout Error:", error);
+        } finally {
+            setIsLoggingOut(false);
+        }
+    };
     return (
         <header className="h-[72px] bg-white border-b border-[#ececf3] px-7 flex items-center justify-between fixed left-64 right-0 top-0 z-50">
 
@@ -80,6 +101,14 @@ const TopBar = () => {
                     />
 
                 </div>
+                <button
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                    <LogOut size={18} />
+                    {isLoggingOut ? "Logging out..." : "Logout"}
+                </button>
 
             </div>
 

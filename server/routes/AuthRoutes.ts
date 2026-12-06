@@ -2,6 +2,7 @@ import express from "express"
 import { signup } from "../controllers/signupController.js"
 import { login } from "../controllers/loginController.js"
 import { authenticate } from "../config/authMiddleware.js"
+import { logout } from "../controllers/logoutController.js"
 
 
 const router = express.Router()
@@ -13,5 +14,6 @@ router.get("/me", authenticate, (req, res) => {
         message: "Authenticated"
     });
 });
+router.post("/logout",logout)
 
 export default router
