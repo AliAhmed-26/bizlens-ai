@@ -49,7 +49,6 @@ export const getDocumentUpload = async (req: AuthRequest, res: Response) => {
                     row_number: index + 1,
                     row_data: record
                 }))
-                console.log("APi hitted succesfully")
                 const request = await fetch("http://127.0.0.1:8000/ingest", {
                     method: "POST",
                     headers: {

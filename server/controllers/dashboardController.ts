@@ -131,7 +131,6 @@ export const getTopProducts = async (req: AuthRequest, res: Response) => {
             ORDER BY total_quantity DESC
         `, [business_id]);
 
-        console.log(result.rows)
         res.status(200).json(result.rows);
 
     } catch (error) {

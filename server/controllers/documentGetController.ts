@@ -66,7 +66,6 @@ export const getDocumentMetaData = async (req: Request, res: Response) => {
             FROM uploaded_files
             ORDER BY uploaded_at DESC
             `)
-        console.log(metaData.rows)
         return res.status(200).json({
             metaData: metaData.rows,
             message: "Meta Data recieved"

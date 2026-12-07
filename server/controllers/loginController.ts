@@ -1,33 +1,30 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import pool from "../config/db.js";
-import dotenv from "dotenv"
+import dotenv from "dotenv";
 
-dotenv.config()
+dotenv.config();
 
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
 
-        // 1. Validate input
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
-        // 2. Check JWT secret
         const secret = process.env.JWT_SECRET;
 
         if (!secret) {
             throw new Error("JWT_SECRET is not configured");
         }
 
-        // 3. Normalize email
         const normalizedEmail = email.trim().toLowerCase();
 
-        // 4. Find user in database
         const result = await pool.query(
             `SELECT user_id, business_id, name, email, password
              FROM users
@@ -35,7 +32,6 @@ export const login = async (req: Request, res: Response) => {
             [normalizedEmail]
         );
 
-        // 5. Check whether user exists
         if (result.rows.length === 0) {
             return res.status(401).json({
                 message: "Invalid email or password"
@@ -44,7 +40,6 @@ export const login = async (req: Request, res: Response) => {
 
         const user = result.rows[0];
 
-        // 6. Compare entered password with hashed password
         const isPasswordCorrect = await bcrypt.compare(
             password,
             user.password
@@ -56,18 +51,41 @@ export const login = async (req: Request, res: Response) => {
             });
         }
 
-        // 7. Generate JWT
-        const token = jwt.sign(
+        // Generate access token
+        const accessToken = jwt.sign(
             {
                 user_id: user.user_id,
                 business_id: user.business_id
             },
             secret,
-            { expiresIn: "15m" }
+            { expiresIn: "15s" }
         );
 
-        // 8. Set HttpOnly cookie
-        res.cookie("accessToken", token, {
+        // Generate refresh token
+        const refreshToken = jwt.sign(
+            {
+                user_id: user.user_id
+            },
+            secret,
+            { expiresIn: "7d" }
+        );
+
+        // Hash refresh token
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(refreshToken)
+            .digest("hex");
+
+        // Store hashed refresh token
+        await pool.query(
+            `INSERT INTO refresh_tokens
+             (user_id, token_hash, expires_at)
+             VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
+            [user.user_id, tokenHash]
+        );
+
+        // Set access token cookie
+        res.cookie("accessToken", accessToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
@@ -75,7 +93,15 @@ export const login = async (req: Request, res: Response) => {
             path: "/"
         });
 
-        // 9. Send response
+        // Set refresh token cookie
+        res.cookie("refreshToken", refreshToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/"
+        });
+
         return res.status(200).json({
             message: "Login successful",
             user: {

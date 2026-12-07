@@ -3,6 +3,7 @@ import { signup } from "../controllers/signupController.js"
 import { login } from "../controllers/loginController.js"
 import { authenticate } from "../config/authMiddleware.js"
 import { logout } from "../controllers/logoutController.js"
+import { refreshAccessToken } from "../controllers/refreshController.js"
 
 
 const router = express.Router()
@@ -15,5 +16,6 @@ router.get("/me", authenticate, (req, res) => {
     });
 });
 router.post("/logout",logout)
+router.post("/refresh", refreshAccessToken);
 
 export default router
