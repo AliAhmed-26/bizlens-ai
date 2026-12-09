@@ -3,7 +3,7 @@ import { apiFetch } from "./apiFetch";
 export const fetchDashboardStat = async () => {
 
     const request_stat = await apiFetch(
-        "http://localhost:5000/api/dashboard/stats"
+        "/api/dashboard/stats"
     );
 
     const response_stat = await request_stat.json();
@@ -14,7 +14,7 @@ export const fetchDashboardStat = async () => {
 export const fetchDashboardChartRevenue = async () => {
 
     const request_chart_revenue = await apiFetch(
-        "http://localhost:5000/api/dashboard/chart_revenue"
+        "/api/dashboard/chart_revenue"
     );
 
     const response_chart_revenue = await request_chart_revenue.json();
@@ -25,7 +25,7 @@ export const fetchDashboardChartRevenue = async () => {
 export const fetchSalesByCategory = async () => {
 
     const request_sales_by_category = await apiFetch(
-        "http://localhost:5000/api/dashboard/sales_by_category"
+        "/api/dashboard/sales_by_category"
     );
 
     const response_sales_by_category = await request_sales_by_category.json();
@@ -36,7 +36,7 @@ export const fetchSalesByCategory = async () => {
 export const fetchTopProducts = async () => {
 
     const request_top_products = await apiFetch(
-        "http://localhost:5000/api/dashboard/top_products"
+        "/api/dashboard/top_products"
     );
 
     const response_top_products = await request_top_products.json();
@@ -47,7 +47,7 @@ export const fetchTopProducts = async () => {
 export const fetchRecentOrders = async () => {
 
     const request_recent_orders = await apiFetch(
-        "http://localhost:5000/api/dashboard/recent_orders"
+        "/api/dashboard/recent_orders"
     );
 
     const response_recent_orders = await request_recent_orders.json();

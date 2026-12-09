@@ -3,7 +3,7 @@ import { apiFetch } from "./apiFetch";
 export const fetchchatWithAi = async (message: string) => {
 
     const response = await apiFetch(
-        "http://localhost:5000/api/ask_bizlens/chat",
+        "/api/ask_bizlens/chat",
         {
             method: "POST",
             headers: {

@@ -1,6 +1,13 @@
-export const fetchSignUp = async (name: string,email: string,password: string) => {
+const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+export const fetchSignUp = async (
+    name: string,
+    email: string,
+    password: string
+) => {
     const request_signup = await fetch(
-        "http://localhost:5000/api/auth/signup",
+        `${API_BASE_URL}/api/auth/signup`,
         {
             method: "POST",
             headers: {
@@ -14,7 +21,9 @@ export const fetchSignUp = async (name: string,email: string,password: string) =
             })
         }
     );
+
     const response_signup = await request_signup.json();
+
     if (!request_signup.ok) {
         throw new Error(
             response_signup.message ?? "Signup failed"

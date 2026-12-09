@@ -1,4 +1,8 @@
+const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
 let refreshPromise: Promise<boolean> | null = null;
+
 
 // Refresh expired access token
 const refreshAccessToken = async (): Promise<boolean> => {
@@ -7,7 +11,7 @@ const refreshAccessToken = async (): Promise<boolean> => {
         refreshPromise = (async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/refresh",
+                    `${API_BASE_URL}/api/auth/refresh`,
                     {
                         method: "POST",
                         credentials: "include"
@@ -33,29 +37,27 @@ const refreshAccessToken = async (): Promise<boolean> => {
 
 // Reusable API fetch function
 export const apiFetch = async (
-    url: string,
+    endpoint: string,
     options: RequestInit = {}
 ): Promise<Response> => {
+
+    const url = `${API_BASE_URL}${endpoint}`;
 
     const requestOptions: RequestInit = {
         ...options,
         credentials: "include"
     };
 
-    // First API request
     let response = await fetch(url, requestOptions);
 
-    // If response is not 401, return response
-    if (response.status !== 401) {
+    // Login 401 means invalid credentials, not expired session
+    if (response.status !== 401 || endpoint === "/api/auth/login") {
         return response;
     }
 
-    // Try refreshing access token
     const isRefreshed = await refreshAccessToken();
 
-    // If refresh fails, redirect to login
     if (!isRefreshed) {
-
         if (
             typeof window !== "undefined" &&
             window.location.pathname !== "/login"
@@ -66,19 +68,14 @@ export const apiFetch = async (
         return response;
     }
 
-
-    // Retry original API request
     response = await fetch(url, requestOptions);
 
-    // If retry also fails, redirect to login
-    if (response.status === 401) {
-
-        if (
-            typeof window !== "undefined" &&
-            window.location.pathname !== "/login"
-        ) {
-            window.location.replace("/login");
-        }
+    if (
+        response.status === 401 &&
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/login"
+    ) {
+        window.location.replace("/login");
     }
 
     return response;
