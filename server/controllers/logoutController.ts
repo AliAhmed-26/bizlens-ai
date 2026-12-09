@@ -1,14 +1,51 @@
 import { Request, Response } from "express";
-export const logout = async (req: Request, res: Response) => {
-    res.clearCookie("accessToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/"
-    });
+import crypto from "crypto";
+import pool from "../config/db.js";
 
-    return res.status(200).json({
-        success: true,
-        message: "Logged out successfully"
-    });
+export const logout = async (req: Request, res: Response) => {
+    try {
+        const refreshToken = req.cookies.refreshToken;
+
+        // Delete refresh token from database
+        if (refreshToken) {
+            const tokenHash = crypto
+                .createHash("sha256")
+                .update(refreshToken)
+                .digest("hex");
+
+            await pool.query(
+                `DELETE FROM refresh_tokens WHERE token_hash = $1`,
+                [tokenHash]
+            );
+        }
+
+        // Clear access token cookie
+        res.clearCookie("accessToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        // Clear refresh token cookie
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully"
+        });
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Logout failed"
+        });
+    }
 };
