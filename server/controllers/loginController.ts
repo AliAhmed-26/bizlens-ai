@@ -58,7 +58,7 @@ export const login = async (req: Request, res: Response) => {
                 business_id: user.business_id
             },
             secret,
-            { expiresIn: "15s" }
+            { expiresIn: "15m" }
         );
 
         // Generate refresh token
@@ -85,19 +85,22 @@ export const login = async (req: Request, res: Response) => {
         );
 
         // Set access token cookie
+        const isProduction = process.env.NODE_ENV === "production";
+
+        // Access token cookie
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             maxAge: 15 * 60 * 1000,
             path: "/"
         });
 
-        // Set refresh token cookie
+        // Refresh token cookie
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             maxAge: 7 * 24 * 60 * 60 * 1000,
             path: "/"
         });

@@ -20,21 +20,23 @@ export const logout = async (req: Request, res: Response) => {
         }
 
         // Clear access token cookie
+        const isProduction = process.env.NODE_ENV === "production";
+
+        // Clear access token
         res.clearCookie("accessToken", {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             path: "/"
         });
 
-        // Clear refresh token cookie
+        // Clear refresh token
         res.clearCookie("refreshToken", {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
             path: "/"
         });
-
         return res.status(200).json({
             success: true,
             message: "Logged out successfully"
