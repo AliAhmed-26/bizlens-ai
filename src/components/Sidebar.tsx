@@ -1,153 +1,66 @@
-import React from 'react'
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
     LayoutDashboard,
     TrendingUp,
-    CircleAlert,
-    FileText,
-    MessageSquare,
-    Lightbulb,
-    ChartNoAxesColumn,
-    CreditCard,
-    Settings,
-    Clock3,
-    type LucideIcon
+    MessageSquareText,
+    Files,
+    type LucideIcon,
 } from "lucide-react";
-import Link from 'next/link';
-const Sidebar = () => {
 
-    type NavItem = {
-        label: string;
-        href: string
-        icon: LucideIcon;
-    }
+type NavItem = {
+    label: string;
+    href: string;
+    icon: LucideIcon;
+};
 
-    const mainNavItems: NavItem[] = [
-        {
-            label: "Dashboard",
-            href: "/dashboard",
-            icon: LayoutDashboard,
-        },
-        {
-            label: "Analytics",
-            href: "/analytics",
-            icon: TrendingUp,
-        },
-        {
-            label: "Ask BizLens",
-            href: "/ask-bizlens",
-            icon: CircleAlert,
-        },
-        {
-            label: "Documents",
-            href: "/documents",
-            icon: FileText,
-        },
-        {
-            label: "Doc Q&A",
-            href: "/",
-            icon: MessageSquare,
-        },
-        {
-            label: "Insights",
-            href: "/",
-            icon: Lightbulb,
-        },
-        {
-            label: "Reports",
-            href: "/",
-            icon: ChartNoAxesColumn,
-        },
-    ];
+const navItems: NavItem[] = [
+    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Analytics", href: "/analytics", icon: TrendingUp },
+    { label: "Ask BizLens", href: "/ask-bizlens", icon: MessageSquareText },
+    { label: "Documents", href: "/documents", icon: Files },
+];
 
-    const mainFooterItems: NavItem[] = [
-        {
-            label: "Billing",
-            href: "/",
-            icon: CreditCard,
-        },
-        {
-            label: "Settings",
-            href: "/",
-            icon: Settings,
-        },
-        {
-            label: "Admin Panel",
-            href: "/",
-            icon: Clock3,
-        },
+export default function Sidebar() {
+    const pathname = usePathname();
 
-    ];
     return (
-
-
-        <aside className='w-64 h-screen bg-white border-r border-[#ececf3] px-[14px] py-5 fixed left-0 top-0 z-50'>
-            {/* Brand */}
-            <div className="flex items-center gap-2 px-2 mb-4 ">
-                <div className="w-8 h-8 rounded-[9px] bg-[#6d5ef8] flex items-center justify-center">
-                    <div className="grid grid-cols-2 gap-[3px]">
-                        <span className="w-[5px] h-[5px] bg-white rounded-[1px]"></span>
-                        <span className="w-[5px] h-[5px] bg-white rounded-[1px]"></span>
-                        <span className="w-[5px] h-[5px] bg-white rounded-[1px]"></span>
-                        <span className="w-[5px] h-[5px] bg-white rounded-[1px]"></span>
-                    </div>
-                </div>
-
-                <span className="text-[16px] font-bold text-[#1a1a2e]">
-                    BizLens AI
+        <aside className="app-sidebar fixed inset-y-0 left-0 z-40 flex w-[var(--sidebar-width)] flex-col border-r border-border bg-surface px-4 py-6">
+            <Link href="/dashboard" className="mb-9 flex items-center gap-3 px-2">
+                <span className="brand-mark" aria-hidden="true">
+                    <span /><span /><span /><span />
                 </span>
-            </div>
+                <span className="text-lg font-bold tracking-tight text-heading">BizLens <span className="text-primary">AI</span></span>
+            </Link>
 
-            <div className='w-full h-px border border-black opacity-15 mb-2'></div>
-
-            {/* Main */}
-            <div className='px-2 mb-2'>
-                <p className='text-[11px] font-semibold text-[#8a8ba3]'>
-                    Main
-                </p>
-            </div>
-
-            <nav className='space-y-1'>
-                {
-                    mainNavItems.map(item => {
-                        return (
-                            <Link href={item.href} key={item.label} className='flex items-center 
-                            gap-3 px-3 py-[9px] rounded-[9px] text-[#8a8ba3] text-small font-medium'>
-
-                                <item.icon size={18} strokeWidth={2} />
-                                <span>{item.label}</span>
-
-                            </Link>
-                        )
-                    })
-                }
+            <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted">Workspace</p>
+            <nav aria-label="Main navigation" className="flex flex-col gap-1">
+                {navItems.map(({ label, href, icon: Icon }) => {
+                    const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+                    return (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={active ? "page" : undefined}
+                            className={`nav-link ${active ? "nav-link-active" : ""}`}
+                        >
+                            <Icon size={19} strokeWidth={active ? 2.3 : 1.9} />
+                            <span>{label}</span>
+                            {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+                        </Link>
+                    );
+                })}
             </nav>
 
-            <div className='w-full h-px border border-b-black opacity-15 mb-1'></div>
-
-            {
-                mainFooterItems.map(item => {
-                    return (
-                        <Link href={item.href} key={item.label} className='flex items-center gap-3 px-3 py-[9px] rounded-[9px] text-[#8a8ba3] text-[14px] font-medium'>
-
-                            <item.icon size={18} strokeWidth={2} />
-                            <span>{item.label}</span>
-
-                        </Link>
-                    )
-                })
-            }
+            <div className="mt-auto rounded-2xl border border-primary/10 bg-primary-soft p-4">
+                <p className="text-sm font-semibold text-heading">Business insights, made clear.</p>
+                <p className="mt-1 text-xs leading-5 text-muted">Ask questions and make better decisions with your data.</p>
+                <Link href="/ask-bizlens" className="mt-3 inline-flex text-xs font-semibold text-primary hover:underline">
+                    Ask BizLens <span aria-hidden="true" className="ml-1">→</span>
+                </Link>
+            </div>
         </aside>
-
-
-    )
+    );
 }
-
-export default Sidebar
-
-
-
-
-
-
-
-
