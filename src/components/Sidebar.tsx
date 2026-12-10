@@ -50,21 +50,7 @@ const mainNavItems: NavItem[] = [
 ];
 
 const mainFooterItems: NavItem[] = [
-    {
-        label: "Billing",
-        href: "/",
-        icon: CreditCard,
-    },
-    {
-        label: "Settings",
-        href: "/",
-        icon: Settings,
-    },
-    {
-        label: "Admin Panel",
-        href: "/",
-        icon: Clock3,
-    },
+
 ];
 
 const Sidebar = () => {
@@ -127,10 +113,10 @@ const Sidebar = () => {
                 ))}
             </nav>
 
-            <div className="my-3 h-px w-full bg-gray-200" />
+            {/* <div className="my-3 h-px w-full bg-gray-200" /> */}
 
             {/* Footer Navigation */}
-            <nav className="space-y-1">
+            {/* <nav className="space-y-1">
                 {mainFooterItems.map((item) => (
                     <Link
                         href={item.href}
@@ -141,10 +127,10 @@ const Sidebar = () => {
                         <span>{item.label}</span>
                     </Link>
                 ))}
-            </nav>
+            </nav> */}
 
             {/* Logout */}
-            <div className="mt-auto border-t border-gray-200 pt-4">
+            <div className="mt-4 border-t border-gray-200 pt-3">
                 <button
                     onClick={handleLogout}
                     disabled={isLoggingOut}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Info } from "lucide-react"
 import { apiFetch } from "@/services/apiFetch"
+import { useRouter } from "next/navigation"
 
 interface CurrentUser {
     name: string
@@ -44,6 +45,8 @@ const DashboardHeader = () => {
         fetchCurrentUser()
     }, [])
 
+    const router = useRouter()
+
     const hour = new Date().getHours()
     const greeting =
         hour < 12 ? "Good Morning" :
@@ -64,7 +67,8 @@ const DashboardHeader = () => {
             </div>
             <button
                 type="button"
-                className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-small text-purple"
+                onClick={() => router.push("/ask-bizlens")}
+                className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-small text-purple hover:bg-indigo-100 transition-colors"
             >
                 <Info className="h-4 w-4" />
                 Ask BizLens
