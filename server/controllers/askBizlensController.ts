@@ -10,7 +10,7 @@ export const getChatWithAi = async (req: AuthRequest, res: Response) => {
         })
     }
     try {
-        const request = await fetch("http://127.0.0.1:8000/chat", {
+        const request = await fetch("${process.env.FLASK_URL}/chat", {
             method: "POST",
             headers: {
                 "content-type": "application/json"

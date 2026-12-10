@@ -49,7 +49,7 @@ export const getDocumentUpload = async (req: AuthRequest, res: Response) => {
                     row_number: index + 1,
                     row_data: record
                 }))
-                const request = await fetch("http://127.0.0.1:8000/ingest", {
+                const request = await fetch("${process.env.FLASK_URL}/ingest", {
                     method: "POST",
                     headers: {
                         "content-type": "application/json"

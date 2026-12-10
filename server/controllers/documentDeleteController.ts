@@ -34,7 +34,7 @@ export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
         const file_path = fileResult.rows[0].file_path;
         console.log("File id: ", fileID)
         const response = await fetch(
-            `http://127.0.0.1:8000/delete-file/${fileID}`,
+            `${process.env.FLASK_URL}/delete-file/${fileID}`,
             {
                 method: "DELETE"
             }
