@@ -1,119 +1,102 @@
-"use client"
-import React, { useState } from "react";
-import {
-    Search,
-    Bell,
-    ChevronDown,
-    LogOut,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { apiFetch } from "@/services/apiFetch";
 import { logoutUser } from "@/services/logoutService";
 
-const TopBar = () => {
+interface CurrentUser {
+    name: string;
+    email: string;
+    business_name?: string;
+}
+
+const pageTitles: Record<string, string> = {
+    "/dashboard": "Dashboard",
+    "/analytics": "Analytics",
+    "/ask-bizlens": "Ask BizLens",
+    "/documents": "Documents",
+    "/profile": "My Profile",
+};
+
+export default function TopBar() {
     const router = useRouter();
+    const pathname = usePathname();
+    const [user, setUser] = useState<CurrentUser | null>(null);
+    const [menuOpen, setMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+    useEffect(() => {
+        let mounted = true;
+        const loadUser = async () => {
+            try {
+                const response = await apiFetch("/api/auth/me");
+                if (!response.ok) throw new Error("Unable to load profile");
+                const data = await response.json();
+                if (mounted) setUser(data.user);
+            } catch (error) {
+                console.error("Top bar profile error:", error);
+            }
+        };
+        loadUser();
+        return () => { mounted = false; };
+    }, []);
 
     const handleLogout = async () => {
         try {
             setIsLoggingOut(true);
-
             await logoutUser();
-
             router.replace("/login");
-
         } catch (error) {
-            console.log("Logout Error:", error);
+            console.error("Logout Error:", error);
         } finally {
             setIsLoggingOut(false);
         }
     };
+
+    const title = pageTitles[pathname] ?? Object.entries(pageTitles).find(([path]) => path !== "/dashboard" && pathname.startsWith(path))?.[1] ?? "Workspace";
+    const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "U";
+
     return (
-        <header className="h-[72px] bg-white border-b border-[#ececf3] px-7 flex items-center justify-between fixed left-64 right-0 top-0 z-50">
-
-            {/* Workspace */}
-            <div className="flex items-center gap-2">
-                <span className="text-[18px] font-bold text-black">
-                    Rashid Menswear
-                </span>
-
-                <ChevronDown
-                    size={17}
-                    strokeWidth={2}
-                    className="text-[#8a8ba3]"
-                />
+        <header className="app-topbar fixed left-[var(--sidebar-width)] right-0 top-0 z-30 flex h-[var(--topbar-height)] items-center justify-between border-b border-border bg-surface/95 px-8 backdrop-blur">
+            <div className="min-w-0">
+                <p className="text-xs font-medium text-muted">Workspace</p>
+                <h1 className="truncate text-base font-semibold text-heading">{title}</h1>
             </div>
 
-
-            {/* Right Side */}
-            <div className="flex items-center gap-4">
-
-                {/* Search */}
-                <div className="w-[260px] h-[38px] bg-[#fafafb] border border-[#ececf3] rounded-[9px] px-3 flex items-center gap-2">
-
-                    <Search
-                        size={17}
-                        strokeWidth={2}
-                        className="text-gray"
-                    />
-
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        className="flex-1 bg-transparent outline-none text-[13px] text-black placeholder:text-[#8a8ba3]"
-                    />
-
-                    <kbd className="text-[11px] text-gray border border-[#dfdfe7] rounded-[5px] px-1.5 py-0.5">
-                        ⌘K
-                    </kbd>
-
-                </div>
-
-
-                {/* Notification */}
-                <button className="relative w-[38px] h-[38px] rounded-full border border-[#ececf3] flex items-center justify-center">
-
-                    <Bell
-                        size={18}
-                        strokeWidth={2}
-                        className="text-[#5f6075]"
-                    />
-
-                    <span className="absolute top-[7px] right-[7px] w-[6px] h-[6px] bg-red-500 rounded-full border border-white"></span>
-
-                </button>
-
-
-                {/* Profile */}
-                <div className="flex items-center gap-2 cursor-pointer">
-
-                    <div className="w-[34px] h-[34px] rounded-full bg-[#6d5ef8] flex items-center justify-center text-white text-[13px] font-semibold">
-                        A
-                    </div>
-
-                    <span className="text-[14px] font-medium text-black">
-                        Ahmed
-                    </span>
-
-                    <ChevronDown
-                        size={16}
-                        strokeWidth={2}
-                        className="text-[#8a8ba3]"
-                    />
-
-                </div>
+            <div className="relative">
                 <button
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                    className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    type="button"
+                    aria-expanded={menuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setMenuOpen(value => !value)}
+                    className="profile-trigger"
                 >
-                    <LogOut size={18} />
-                    {isLoggingOut ? "Logging out..." : "Logout"}
+                    <span className="profile-avatar">{initials}</span>
+                    <span className="hidden text-left sm:block">
+                        <span className="block max-w-40 truncate text-sm font-semibold text-heading">{user?.name || "Your account"}</span>
+                        <span className="block max-w-40 truncate text-xs text-muted">{user?.business_name || user?.email || "Profile"}</span>
+                    </span>
+                    <ChevronDown size={16} className="text-muted" />
                 </button>
 
+                {menuOpen && (
+                    <div role="menu" className="profile-menu">
+                        <div className="border-b border-border px-4 py-3">
+                            <p className="truncate text-sm font-semibold text-heading">{user?.name || "Your account"}</p>
+                            <p className="truncate text-xs text-muted">{user?.email || ""}</p>
+                        </div>
+                        <Link role="menuitem" href="/profile" onClick={() => setMenuOpen(false)} className="profile-menu-item">
+                            <UserRound size={16} /> My Profile
+                        </Link>
+                        <button role="menuitem" type="button" onClick={handleLogout} disabled={isLoggingOut} className="profile-menu-item w-full text-left text-red-600 hover:bg-red-50">
+                            <LogOut size={16} /> {isLoggingOut ? "Signing out..." : "Sign out"}
+                        </button>
+                    </div>
+                )}
             </div>
-
         </header>
     );
-};
-
-export default TopBar;
+}
