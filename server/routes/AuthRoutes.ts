@@ -1,7 +1,7 @@
 import express from "express"
 import { signup } from "../controllers/signupController.js"
 import { login } from "../controllers/loginController.js"
-import { authenticate, AuthRequest } from "../config/authMiddleware.js"
+import { authenticate, type AuthRequest } from "../config/authMiddleware.js"
 import { logout } from "../controllers/logoutController.js"
 import { refreshAccessToken } from "../controllers/refreshController.js"
 import pool from "../config/db.js"
