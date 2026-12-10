@@ -1,77 +1,53 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { Info } from "lucide-react"
-import { apiFetch } from "@/services/apiFetch"
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { apiFetch } from "@/services/apiFetch";
 
 interface CurrentUser {
-    name: string
-    business_name: string
+    name: string;
+    business_name: string;
 }
 
-const DashboardHeader = () => {
-    const [user, setUser] = useState<CurrentUser | null>(null)
-    const [currentDate, setCurrentDate] = useState("")
-    const [loading, setLoading] = useState(true)
+export default function DashboardHeader() {
+    const [user, setUser] = useState<CurrentUser | null>(null);
+    const [currentDate, setCurrentDate] = useState("");
 
     useEffect(() => {
-        const now = new Date()
-        setCurrentDate(
-            now.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric"
+        setCurrentDate(new Intl.DateTimeFormat("en-US", {
+            weekday: "long", month: "long", day: "numeric", year: "numeric",
+        }).format(new Date()));
+
+        let mounted = true;
+        apiFetch("/api/auth/me")
+            .then(async response => {
+                if (!response.ok) throw new Error("Unable to load user profile");
+                const data = await response.json();
+                if (mounted) setUser(data.user);
             })
-        )
+            .catch(error => console.error("Dashboard header user error:", error));
 
-        const fetchCurrentUser = async () => {
-            try {
-                const response = await apiFetch("/api/auth/me")
+        return () => { mounted = false; };
+    }, []);
 
-                if (!response.ok) {
-                    throw new Error("Unable to load user profile")
-                }
-
-                const data = await response.json()
-                setUser(data.user)
-            } catch (error) {
-                console.error("Dashboard header user error:", error)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        fetchCurrentUser()
-    }, [])
-
-    const hour = new Date().getHours()
-    const greeting =
-        hour < 12 ? "Good Morning" :
-        hour < 17 ? "Good Afternoon" :
-        "Good Evening"
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
     return (
-        <section className="flex items-center justify-between">
+        <section className="page-heading">
             <div>
-                <h1 className="text-heading font-semibold text-black">
-                    {loading ? "Welcome" : user ? `${greeting} ${user.name}` : "Welcome"}
-                </h1>
-
-                <p className="text-small text-gray">
-                    {currentDate}
-                    {user?.business_name ? ` · ${user.business_name}` : ""}
+                <p className="eyebrow">{currentDate}</p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-heading sm:text-3xl">
+                    {user?.name ? `${greeting}, ${user.name}` : "Welcome to BizLens"}
+                </h2>
+                <p className="mt-2 text-sm text-muted">
+                    {user?.business_name ? `Here is what's happening at ${user.business_name}.` : "Your business overview at a glance."}
                 </p>
             </div>
-
-            <button
-                type="button"
-                className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-small text-purple"
-            >
-                <Info className="h-4 w-4" />
-                Ask BizLens
-            </button>
+            <Link href="/ask-bizlens" className="primary-button shrink-0">
+                Ask BizLens <ArrowUpRight size={17} />
+            </Link>
         </section>
-    )
+    );
 }
-
-export default DashboardHeader
