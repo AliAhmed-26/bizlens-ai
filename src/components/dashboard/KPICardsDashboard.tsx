@@ -26,24 +26,20 @@ const KPICardsDashboard = () => {
     const kpis = [
         {
             title: "Total Revenue",
-            value: `$${Number(dashboardStats.total_revenue).toLocaleString()}`,
-            change: "+14.2%",
+            value: `$${Number(dashboardStats.total_revenue).toLocaleString()}`
         },
         {
             title: "Total Orders",
-            value: Number(dashboardStats.total_orders).toLocaleString(),
-            change: "+9.8%",
+            value: Number(dashboardStats.total_orders).toLocaleString()
         },
         {
             title: "Avg. Order Value",
-            value: `$${Number(dashboardStats.average_order_value).toLocaleString()}`,
-            change: "+3.9%",
+            value: `$${Number(dashboardStats.average_order_value).toLocaleString()}`
         },
         {
 
             title: "Sales Growth",
             value: "NaN",
-            change: "No previous period",
         },
     ]
 

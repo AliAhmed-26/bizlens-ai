@@ -68,7 +68,7 @@ export default function ChatPanel() {
         <div className="flex flex-1 h-full min-h-0 flex-col bg-white border-black">
 
             {/* Header */}
-            <div className="flex items-center justify-between border border-purple-900 px-8 py-5">
+            <div className="flex items-center justify-between border-b border-gray-200 px-8 py-5">
                 <div>
                     <h1 className="text-l font-semibold text-slate-900">
                         Ask BizLens

@@ -47,8 +47,8 @@ const DashboardHeader = () => {
     const hour = new Date().getHours()
     const greeting =
         hour < 12 ? "Good Morning" :
-        hour < 17 ? "Good Afternoon" :
-        "Good Evening"
+            hour < 17 ? "Good Afternoon" :
+                "Good Evening"
 
     return (
         <section className="flex items-center justify-between">
@@ -62,7 +62,6 @@ const DashboardHeader = () => {
                     {user?.business_name ? ` · ${user.business_name}` : ""}
                 </p>
             </div>
-
             <button
                 type="button"
                 className="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-small text-purple"

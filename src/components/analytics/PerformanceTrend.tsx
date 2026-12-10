@@ -51,7 +51,7 @@ const PerformanceTrend = ({ activeTimeLine }: performanceTrendProp) => {
 
                 <AnalyticsHeader
                     title="Performance Trend"
-                    desc='Oct 2025 – Sep 2026'
+                    desc=''
                     arguments={['Orders', 'Avg Order Values']}
                     activeMetricAnalytics={activeMetricAnalytics}
                     onMetricChange={setActiveMetricAnalytics}

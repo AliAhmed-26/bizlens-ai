@@ -2,16 +2,14 @@
 
 import { fetchTopProducts } from "@/services/dashboardService"
 import { useEffect, useState } from "react"
-import { AreaChart, Area, ResponsiveContainer } from "recharts"
 
 type topProductType = {
-    product_name: string,
-    total_quantity: number,
+    product_name: string
+    total_quantity: number
     total_revenue: number
 }
 
 const TopProducts = () => {
-
     const [dashboardTopProducts, setDashboardTopProducts] = useState<topProductType[]>([])
     const [showAll, setShowAll] = useState(false)
 
@@ -20,20 +18,27 @@ const TopProducts = () => {
             const response = await fetchTopProducts()
             setDashboardTopProducts(response)
         }
+
         showTopProducts()
     }, [])
+
     const visibleProducts = showAll
         ? dashboardTopProducts
         : dashboardTopProducts.slice(0, 5)
 
     return (
-        <section className="rounded-xl border border-border bg-white p-5">
+        <section className="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
 
             {/* Header */}
             <div className="mb-4 flex items-center justify-between">
-                <h2 className="font-semibold text-body">
-                    Top Products
-                </h2>
+                <div>
+                    <h2 className="text-[16px] font-semibold text-[#111827]">
+                        Top Products
+                    </h2>
+                    <p className="mt-1 text-[13px] text-[#8a8ba3]">
+                        Best performing products by sales
+                    </p>
+                </div>
             </div>
 
             {/* Products */}
@@ -41,48 +46,61 @@ const TopProducts = () => {
                 {visibleProducts.map((product, index) => (
                     <div
                         key={product.product_name}
-                        className="flex items-center gap-3 border-t border-border py-3 first:border-t-0"
+                        className="flex items-center gap-3 border-t border-[#f0f1f5] py-3 first:border-t-0"
                     >
                         {/* Rank */}
-                        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md bg-gray-100 text-small text-gray-500">
-                            {index + 1}
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] font-semibold ${
+                            index === 0
+                                ? "bg-indigo-50 text-indigo-600"
+                                : "bg-gray-50 text-gray-500"
+                        }`}>
+                            {String(index + 1).padStart(2, "0")}
                         </span>
 
                         {/* Product info */}
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-[14px] font-bold ">
+                            <p className="truncate text-[14px] font-semibold text-[#1f2937]">
                                 {product.product_name}
                             </p>
 
-                            <p className="font-mono text-small text-gray">
-                                {product.total_quantity} units
+                            <p className="mt-1 text-[12px] text-[#8a8ba3]">
+                                {product.total_quantity.toLocaleString("en-US")} units sold
                             </p>
                         </div>
 
                         {/* Revenue */}
-                        <div className="w-20 shrink-0 text-right">
-                            <p className="text-body font-bold">
-                                {`$${product.total_revenue.toLocaleString("en-US", {
+                        <div className="shrink-0 text-right">
+                            <p className="text-[14px] font-semibold text-[#111827]">
+                                ${product.total_revenue.toLocaleString("en-US", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
-                                })}`}
+                                })}
+                            </p>
+                            <p className="mt-1 text-[11px] text-[#9ca3af]">
+                                Revenue
                             </p>
                         </div>
-
                     </div>
                 ))}
+
+                {dashboardTopProducts.length === 0 && (
+                    <p className="py-8 text-center text-[13px] text-[#9ca3af]">
+                        No product data available.
+                    </p>
+                )}
             </div>
+
+            {/* Show more */}
             {dashboardTopProducts.length > 5 && (
-                <div className="mt-3 border-t border-border pt-3 text-center">
+                <div className="mt-2 border-t border-[#f0f1f5] pt-3 text-center">
                     <button
                         onClick={() => setShowAll(!showAll)}
-                        className="text-small font-medium text-purple"
+                        className="rounded-lg px-4 py-2 text-[13px] font-medium text-indigo-600 transition-colors hover:bg-indigo-50"
                     >
                         {showAll ? "Show less ↑" : "Show more ↓"}
                     </button>
                 </div>
             )}
-
         </section>
     )
 }
