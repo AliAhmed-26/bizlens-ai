@@ -37,6 +37,14 @@
     --color-border: var(--border);
     --color-primary: var(--primary);
     --color-primary-soft: var(--primary-soft);
+    /* Backward-compatible tokens used by existing components */
+    --color-black: var(--heading);
+    --color-gray: var(--muted);
+    --color-purple: var(--primary);
+    --color-green: #15966b;
+    --text-heading: var(--font-size-xl);
+    --text-body: var(--font-size-base);
+    --text-small: var(--font-size-xs);
     --text-xs: var(--font-size-xs);
     --text-sm: var(--font-size-sm);
     --text-base: var(--font-size-base);
