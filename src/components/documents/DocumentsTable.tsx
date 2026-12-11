@@ -1,5 +1,5 @@
 "use client"
-import { fetchDeleteData, fetchMetaData } from "@/services/documentService";
+import { fetchDeleteData, retryDocument } from "@/services/documentService";
 import { documentMetaDataType } from "@/types/documentMetaDataType";
 import {
     FileSpreadsheet,
@@ -7,6 +7,7 @@ import {
     Search,
     Eye,
     Trash2,
+    RefreshCw,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import DocumentActualDataView from "./DocumentActualDataView";
@@ -21,11 +22,11 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
 
 
     const [idState, setIdState] = useState<number>(0)
-    const [isViewOpen, setIsViewOpen] = useState<boolean>(false)
+    const [isViewOpen, setIsViewOpen] = useState<boolean>(false)\n    const [retryingId, setRetryingId] = useState<number | null>(null)
 
 
 
-    const handleDeleteDocument = async (file_id_arg: number) => {
+    const handleRetryDocument = async (fileID: number) => {\n        try {\n            setRetryingId(fileID);\n            await retryDocument(fileID);\n            onDeleteSuccess();\n        } catch (error) {\n            alert(error instanceof Error ? error.message : "Reprocessing failed");\n        } finally {\n            setRetryingId(null);\n        }\n    };\n\n    const handleDeleteDocument = async (file_id_arg: number) => {
         const response = await fetchDeleteData(file_id_arg)
         if (response.isDeleted) {
             onDeleteSuccess()
@@ -163,6 +164,17 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
                                         >
                                             <Eye size={16} />
                                         </button>
+
+                                        {document.processing_status !== "Processed" && (
+                                            <button
+                                                className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-amber-50 hover:text-amber-600 disabled:opacity-50"
+                                                title="Retry processing"
+                                                disabled={retryingId === document.file_id}
+                                                onClick={() => handleRetryDocument(document.file_id)}
+                                            >
+                                                <RefreshCw size={16} className={retryingId === document.file_id ? "animate-spin" : ""} />
+                                            </button>
+                                        )}
 
                                         <button className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-red-50 hover:text-red-500"
                                             onClick={() => { handleDeleteDocument(document.file_id) }}>
