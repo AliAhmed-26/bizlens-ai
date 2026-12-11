@@ -21,7 +21,7 @@ const arr = [
 type recentOrdersType = {
     id: number
     name: string
-    total_amount: number
+    total_amount: number | null
     status: string
     order_date: Date
 }
@@ -90,7 +90,7 @@ const RecentOrders = () => {
 
                                 {/* Amount */}
                                 <td className="py-4 font-mono text-[13px] font-semibold text-[#111827]">
-                                    {`$${order.total_amount.toLocaleString("en-US", {
+                                    {`$${Number(order.total_amount ?? 0).toLocaleString("en-US", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                     })}`}
