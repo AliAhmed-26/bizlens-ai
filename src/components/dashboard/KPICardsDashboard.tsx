@@ -39,7 +39,7 @@ const KPICardsDashboard = () => {
         {
 
             title: "Sales Growth",
-            value: "NaN",
+            value: "—",
         },
     ]
 
