@@ -3,6 +3,8 @@ import { Response } from "express";
 import fs from "fs/promises";
 import { AuthRequest } from "../config/authMiddleware.js";
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
     const fileIDParam = req.params.fileID;
     const business_id = req.user?.business_id;
@@ -11,14 +13,12 @@ export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
         return res.status(401).json({ message: "Unauthorized" });
     }
 
-    // Express route params can be typed as string | string[].
     if (typeof fileIDParam !== "string" || !fileIDParam) {
         return res.status(400).json({ message: "Invalid file ID" });
     }
-    const fileID = fileIDParam;
 
+    const fileID = fileIDParam;
     const client = await pool.connect();
-    let transactionStarted = false;
 
     try {
         const fileResult = await client.query(
@@ -34,39 +34,72 @@ export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
             return res.status(404).json({ message: "File not found" });
         }
 
-        await client.query("BEGIN");
-        transactionStarted = true;
-
-        const flaskUrl = process.env.FLASK_URL;
-        if (!flaskUrl) {
+        const configuredFlaskUrl = process.env.FLASK_URL;
+        if (!configuredFlaskUrl) {
             throw new Error("FLASK_URL environment variable is not configured");
         }
 
-        const flaskResponse = await fetch(
-            `${flaskUrl}/delete-file/${encodeURIComponent(String(business_id))}/${encodeURIComponent(fileID)}`,
-            { method: "DELETE" }
-        );
+        // Render free instances can take time to wake up. Retry transient gateway errors.
+        const flaskUrl = configuredFlaskUrl.replace(/\\/+$/, "");
+        const deleteUrl = `${flaskUrl}/delete-file/${encodeURIComponent(String(business_id))}/${encodeURIComponent(fileID)}`;
+        let vectorsDeleted = false;
+        let lastError: unknown;
 
-        const flaskResponseText = await flaskResponse.text();
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                const flaskResponse = await fetch(deleteUrl, {
+                    method: "DELETE",
+                    signal: AbortSignal.timeout(45_000)
+                });
+                const responseText = await flaskResponse.text();
 
-        if (!flaskResponse.ok) {
-            console.error("Flask Delete Status:", flaskResponse.status);
-            console.error("Flask Delete Response:", flaskResponseText);
-            throw new Error(`Flask vector deletion failed with status ${flaskResponse.status}`);
+                if (flaskResponse.ok) {
+                    vectorsDeleted = true;
+                    break;
+                }
+
+                console.error("Flask Delete Status:", flaskResponse.status);
+                console.error("Flask Delete Response:", responseText);
+                lastError = new Error(`Flask vector deletion failed with status ${flaskResponse.status}: ${responseText.slice(0, 500)}`);
+
+                if (![502, 503, 504].includes(flaskResponse.status) || attempt === 2) {
+                    throw lastError;
+                }
+            } catch (error) {
+                lastError = error;
+                if (attempt === 2) {
+                    throw error;
+                }
+                console.error(`Flask delete attempt ${attempt} failed; retrying:`, error);
+            }
+
+            await wait(1500);
         }
 
-        await client.query(
-            "DELETE FROM uploaded_file_rows WHERE file_id = $1",
-            [fileID]
-        );
+        if (!vectorsDeleted) {
+            throw lastError instanceof Error ? lastError : new Error("Flask vector deletion failed");
+        }
 
-        await client.query(
-            "DELETE FROM uploaded_files WHERE file_id = $1 AND business_id = $2",
-            [fileID, business_id]
-        );
+        // Do not keep a PostgreSQL transaction open while waiting for the AI service.
+        await client.query("BEGIN");
+        try {
+            await client.query(
+                "DELETE FROM uploaded_file_rows WHERE file_id = $1",
+                [fileID]
+            );
 
-        await client.query("COMMIT");
-        transactionStarted = false;
+            await client.query(
+                "DELETE FROM uploaded_files WHERE file_id = $1 AND business_id = $2",
+                [fileID, business_id]
+            );
+
+            await client.query("COMMIT");
+        } catch (databaseError) {
+            await client.query("ROLLBACK").catch((rollbackError) => {
+                console.error("Delete rollback error:", rollbackError);
+            });
+            throw databaseError;
+        }
 
         const filePath = fileResult.rows[0].file_path;
         if (filePath) {
@@ -82,16 +115,9 @@ export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
             isDeleted: true
         });
     } catch (error) {
-        if (transactionStarted) {
-            await client.query("ROLLBACK").catch((rollbackError) => {
-                console.error("Delete rollback error:", rollbackError);
-            });
-        }
-
         console.error("Delete Document Error:", error);
-
         return res.status(500).json({
-            message: "Failed to delete document"
+            message: error instanceof Error ? error.message : "Failed to delete document"
         });
     } finally {
         client.release();
