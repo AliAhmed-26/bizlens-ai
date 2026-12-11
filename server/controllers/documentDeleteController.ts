@@ -40,7 +40,10 @@ export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
         }
 
         // Render free instances can take time to wake up. Retry transient gateway errors.
-        const flaskUrl = configuredFlaskUrl.replace(/\\/+$/, "");
+        let flaskUrl = configuredFlaskUrl;
+        while (flaskUrl.endsWith("/")) {
+            flaskUrl = flaskUrl.slice(0, -1);
+        }
         const deleteUrl = `${flaskUrl}/delete-file/${encodeURIComponent(String(business_id))}/${encodeURIComponent(fileID)}`;
         let vectorsDeleted = false;
         let lastError: unknown;
