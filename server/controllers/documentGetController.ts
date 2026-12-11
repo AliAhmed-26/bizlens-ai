@@ -19,16 +19,15 @@ export const getDocumentsKPIs = async (req: AuthRequest, res: Response) => {
             SELECT
                 COUNT(*) AS total_documents,
 
-                COUNT(
-                    CASE WHEN LOWER(TRIM(processing_status)) IN ('processed', 'completed')
-                    THEN 1 END
+                COUNT(*) FILTER (
+                    WHERE LOWER(TRIM(COALESCE(processing_status, '')))
+                    IN ('processed', 'completed', 'complete', 'success', 'successful', 'done')
                 ) AS processed_documents,
 
-                SUM(row_count) AS total_records,
+                COALESCE(SUM(row_count), 0) AS total_records,
 
-                COUNT(
-                    CASE WHEN processing_status = 'failed'
-                    THEN 1 END
+                COUNT(*) FILTER (
+                    WHERE LOWER(TRIM(COALESCE(processing_status, ''))) = 'failed'
                 ) AS failed_documents
 
             FROM uploaded_files
