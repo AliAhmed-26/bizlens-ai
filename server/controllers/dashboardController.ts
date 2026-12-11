@@ -30,9 +30,17 @@ const directAmountValue = (alias: string) => `COALESCE(
 )`;
 
 const revenueValue = (alias: string) => `CASE
+    WHEN NULLIF(regexp_replace(COALESCE(
+        ${alias}->>'total_amount_pkr', ${alias}->>'Total Amount PKR',
+        ${alias}->>'total_amount', ${alias}->>'Total Amount',
+        ${alias}->>'amount', ${alias}->>'Amount',
+        ${alias}->>'revenue', ${alias}->>'Revenue',
+        ${alias}->>'sales', ${alias}->>'Sales'
+    ), '[^0-9.-]', '', 'g'), '') IS NOT NULL
+        THEN ${directAmountValue(alias)}
     WHEN ${priceValue(alias)} IS NOT NULL
         THEN ${priceValue(alias)} * ${quantityValue(alias)}
-    ELSE ${directAmountValue(alias)}
+    ELSE 0
 END`;
 
 const orderIdValue = (alias: string) => `COALESCE(
