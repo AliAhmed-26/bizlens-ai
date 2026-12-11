@@ -11,7 +11,7 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
 
         const result = await pool.query(`
             SELECT
-                COUNT(DISTINCT ufr.row_data->>'order_id') AS total_orders,
+                COUNT(DISTINCT COALESCE(ufr.row_data->>'order_id', ufr.row_data->>'Order ID', ufr.row_data->>'order', ufr.row_data->>'Order')) AS total_orders,
 
                 SUM(
                     (ufr.row_data->>'price')::NUMERIC *
@@ -22,7 +22,7 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
                     (ufr.row_data->>'price')::NUMERIC *
                     (ufr.row_data->>'quantity')::NUMERIC
                 ) /
-                NULLIF(COUNT(DISTINCT ufr.row_data->>'order_id'), 0)
+                NULLIF(COUNT(DISTINCT COALESCE(ufr.row_data->>'order_id', ufr.row_data->>'Order ID', ufr.row_data->>'order', ufr.row_data->>'Order')), 0)
                 AS average_order_value
 
             FROM uploaded_file_rows ufr
@@ -47,7 +47,7 @@ export const getChartRevenue = async (req: AuthRequest, res: Response) => {
 
         const result = await pool.query(`
             SELECT
-                row_data->>'date' AS date,
+                COALESCE(row_data->>'date', row_data->>'Date', row_data->>'order_date', row_data->>'Order Date') AS date,
                 SUM(
                     (row_data->>'price')::NUMERIC *
                     (row_data->>'quantity')::NUMERIC
@@ -55,7 +55,7 @@ export const getChartRevenue = async (req: AuthRequest, res: Response) => {
             FROM uploaded_file_rows
             JOIN uploaded_files USING(file_id)
             WHERE business_id = $1
-            GROUP BY row_data->>'date'
+            GROUP BY COALESCE(row_data->>'date', row_data->>'Date', row_data->>'order_date', row_data->>'Order Date')
             ORDER BY date
         `, [business_id]);
 
@@ -74,7 +74,7 @@ export const getSalesByCategory = async (req: AuthRequest, res: Response) => {
 
         const result = await pool.query(`
             SELECT
-                row_data->>'product' AS product_name,
+                COALESCE(row_data->>'product', row_data->>'Product', row_data->>'product_name', row_data->>'Product Name') AS product_name,
 
                 SUM(
                     (row_data->>'price')::NUMERIC *
@@ -97,7 +97,7 @@ export const getSalesByCategory = async (req: AuthRequest, res: Response) => {
             FROM uploaded_file_rows
             JOIN uploaded_files USING(file_id)
             WHERE business_id = $1
-            GROUP BY row_data->>'product'
+            GROUP BY COALESCE(row_data->>'product', row_data->>'Product', row_data->>'product_name', row_data->>'Product Name')
             ORDER BY total_sales DESC
             LIMIT 5;
         `, [business_id]);
@@ -118,8 +118,8 @@ export const getTopProducts = async (req: AuthRequest, res: Response) => {
 
         const result = await pool.query(`
             SELECT
-                row_data->>'product' AS product_name,
-                SUM((row_data->>'quantity')::NUMERIC) AS total_quantity,
+                COALESCE(row_data->>'product', row_data->>'Product', row_data->>'product_name', row_data->>'Product Name') AS product_name,
+                SUM(COALESCE(NULLIF(regexp_replace(COALESCE(row_data->>'quantity', row_data->>'Quantity', row_data->>'qty', row_data->>'Qty', row_data->>'units', row_data->>'Units'), '[^0-9.-]', '', 'g'), '')::NUMERIC, 1)) AS total_quantity,
                 SUM(
                     (row_data->>'price')::NUMERIC *
                     (row_data->>'quantity')::NUMERIC
@@ -127,7 +127,7 @@ export const getTopProducts = async (req: AuthRequest, res: Response) => {
             FROM uploaded_file_rows
             JOIN uploaded_files USING(file_id)
             WHERE business_id = $1
-            GROUP BY row_data->>'product'
+            GROUP BY COALESCE(row_data->>'product', row_data->>'Product', row_data->>'product_name', row_data->>'Product Name')
             ORDER BY total_quantity DESC
         `, [business_id]);
 
@@ -147,8 +147,8 @@ export const getRecentOrders = async (req: AuthRequest, res: Response) => {
         const result = await pool.query(`
             SELECT
                 row_data->>'order_id' AS id,
-                row_data->>'customer' AS name,
-                row_data->>'date' AS order_date,
+                COALESCE(row_data->>'customer', row_data->>'Customer', row_data->>'customer_name', row_data->>'Customer Name') AS name,
+                COALESCE(row_data->>'date', row_data->>'Date', row_data->>'order_date', row_data->>'Order Date') AS order_date,
                 (row_data->>'price')::NUMERIC *
                 (row_data->>'quantity')::NUMERIC AS total_amount,
                 uploaded_files.processing_status as status
