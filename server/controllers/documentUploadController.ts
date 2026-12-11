@@ -66,6 +66,11 @@ export const getDocumentUpload = async (req: AuthRequest, res: Response) => {
             row_data: record
         }));
 
+        await client.query(
+            "UPDATE uploaded_files SET processing_status = 'Processing' WHERE file_id = $1 AND business_id = $2",
+            [uploadedFile.file_id, business_id]
+        );
+
         const flaskResponse = await fetch(`${process.env.FLASK_URL}/ingest`, {
             method: "POST",
             headers: {
@@ -83,10 +88,20 @@ export const getDocumentUpload = async (req: AuthRequest, res: Response) => {
             console.error("Flask Ingestion Status:", flaskResponse.status);
             console.error("Flask Ingestion Response:", errorText);
 
+            await client.query(
+                "UPDATE uploaded_files SET processing_status = 'Failed' WHERE file_id = $1 AND business_id = $2",
+                [uploadedFile.file_id, business_id]
+            );
+
             return res.status(502).json({
-                message: "File was saved, but vector ingestion failed"
+                message: "File was saved, but vector ingestion failed. Use Retry to process it again."
             });
         }
+
+        await client.query(
+            "UPDATE uploaded_files SET processing_status = 'Processed' WHERE file_id = $1 AND business_id = $2",
+            [uploadedFile.file_id, business_id]
+        );
 
         return res.status(200).json({
             message: "File uploaded successfully",
