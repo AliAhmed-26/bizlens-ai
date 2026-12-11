@@ -26,7 +26,7 @@ const KPICardsDashboard = () => {
     const kpis = [
         {
             title: "Total Revenue",
-            value: `$${Number(dashboardStats.total_revenue).toLocaleString()}`
+            value: `Rs. ${Number(dashboardStats.total_revenue).toLocaleString()}`
         },
         {
             title: "Total Orders",
@@ -34,7 +34,7 @@ const KPICardsDashboard = () => {
         },
         {
             title: "Avg. Order Value",
-            value: `$${Number(dashboardStats.average_order_value).toLocaleString()}`
+            value: `Rs. ${Number(dashboardStats.average_order_value).toLocaleString()}`
         },
         {
 
