@@ -71,7 +71,7 @@ const TopProducts = () => {
                         {/* Revenue */}
                         <div className="shrink-0 text-right">
                             <p className="text-[14px] font-semibold text-[#111827]">
-                                Rs. ${Number(product.total_revenue ?? 0).toLocaleString("en-US", {
+                                Rs. {Number(product.total_revenue ?? 0).toLocaleString("en-US", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 })}
