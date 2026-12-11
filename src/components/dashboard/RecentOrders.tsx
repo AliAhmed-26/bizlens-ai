@@ -80,7 +80,7 @@ const RecentOrders = () => {
                             >
                                 {/* Order ID */}
                                 <td className="py-4 text-[13px] font-semibold text-indigo-600">
-                                    {`#ORD-${order.id.toString().padStart(4, "0")}`}
+                                    {`#${order.id}`}
                                 </td>
 
                                 {/* Customer */}
