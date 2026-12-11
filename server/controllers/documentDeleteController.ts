@@ -4,12 +4,18 @@ import fs from "fs/promises";
 import { AuthRequest } from "../config/authMiddleware.js";
 
 export const getDocumentDelete = async (req: AuthRequest, res: Response) => {
-    const { fileID } = req.params;
+    const fileIDParam = req.params.fileID;
     const business_id = req.user?.business_id;
 
     if (!business_id) {
         return res.status(401).json({ message: "Unauthorized" });
     }
+
+    // Express route params can be typed as string | string[].
+    if (typeof fileIDParam !== "string" || !fileIDParam) {
+        return res.status(400).json({ message: "Invalid file ID" });
+    }
+    const fileID = fileIDParam;
 
     const client = await pool.connect();
     let transactionStarted = false;
