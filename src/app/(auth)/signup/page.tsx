@@ -73,9 +73,7 @@ export default function SignUpPage() {
         }
     }
 
-    function handleGoogle() {
-        console.log("Continue with Google");
-    }
+
 
     return (
         <AuthLayout
@@ -93,14 +91,6 @@ export default function SignUpPage() {
                 </p>
             }
         >
-            {/* Google Button */}
-            <button
-                type="button"
-                onClick={handleGoogle}
-                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-semibold text-slate-900 transition hover:border-slate-400 hover:bg-slate-50"
-            >
-                Continue with Google
-            </button>
 
             {/* Divider */}
             <div className="my-5 flex items-center gap-3 text-[13px] text-slate-400">

@@ -62,10 +62,7 @@ export default function LoginPage() {
         }
     }
 
-    function handleGoogle() {
-        // TODO: Connect Google OAuth
-        console.log("Continue with Google");
-    }
+    
 
     return (
         <AuthLayout
@@ -84,16 +81,7 @@ export default function LoginPage() {
             }
         >
 
-            {/* Google Button */}
-            <button
-                type="button"
-                onClick={handleGoogle}
-                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-[15px] font-semibold text-slate-900 transition hover:border-slate-400 hover:bg-slate-50"
-            >
-                Continue with Google
-            </button>
-
-            {/* Divider */}
+                        {/* Divider */}
             <div className="my-5 flex items-center gap-3 text-[13px] text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" />
 

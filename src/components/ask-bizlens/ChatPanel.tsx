@@ -26,7 +26,6 @@ export default function ChatPanel() {
         try {
             setInputMessage("")
             const response = await fetchchatWithAi(message)
-            console.log("API response:", response);
             const aiMessage: messagesType = {
                 role: "assistant",
                 message: response.message.response

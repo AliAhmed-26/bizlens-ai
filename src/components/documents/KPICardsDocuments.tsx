@@ -26,8 +26,6 @@ const KPICardsDocuments = ({ refreshTrigger }: KPICardsDocumentsProps) => {
             try {
                 const response = await fetchDocumentsKPIs()
 
-                console.log("Documents KPIs:", response)
-
                 setDocumentsKpis(response)
 
             } catch (error) {

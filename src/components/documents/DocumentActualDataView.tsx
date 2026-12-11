@@ -22,7 +22,6 @@ const DocumentActualDataView = ({ onClose, file_ID }: DocumentPreviewModalProps)
 
     const getActualDataFrontend = async (id: number) => {
         const response = await fetchActualData(id)
-        // console.log(response)
         setactualData(response.actualData)
     }
 
