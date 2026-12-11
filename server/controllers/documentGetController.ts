@@ -20,7 +20,7 @@ export const getDocumentsKPIs = async (req: AuthRequest, res: Response) => {
                 COUNT(*) AS total_documents,
 
                 COUNT(
-                    CASE WHEN processing_status = 'completed'
+                    CASE WHEN LOWER(TRIM(processing_status)) IN ('processed', 'completed')
                     THEN 1 END
                 ) AS processed_documents,
 
