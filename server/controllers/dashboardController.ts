@@ -5,7 +5,8 @@ import { Response } from "express";
 // Supports common CSV/XLSX column names and currency-formatted values.
 const priceValue = (alias: string) => `NULLIF(regexp_replace(COALESCE(
     ${alias}->>'price', ${alias}->>'Price',
-    ${alias}->>'unit_price', ${alias}->>'Unit Price'
+    ${alias}->>'unit_price', ${alias}->>'Unit Price',
+    ${alias}->>'unit_price_pkr', ${alias}->>'Unit Price PKR'
 ), '[^0-9.-]', '', 'g'), '')::NUMERIC`;
 
 const quantityValue = (alias: string) => `COALESCE(
@@ -19,6 +20,7 @@ const quantityValue = (alias: string) => `COALESCE(
 
 const directAmountValue = (alias: string) => `COALESCE(
     NULLIF(regexp_replace(COALESCE(
+        ${alias}->>'total_amount_pkr', ${alias}->>'Total Amount PKR',
         ${alias}->>'total_amount', ${alias}->>'Total Amount',
         ${alias}->>'amount', ${alias}->>'Amount',
         ${alias}->>'revenue', ${alias}->>'Revenue',
