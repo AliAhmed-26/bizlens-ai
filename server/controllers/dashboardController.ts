@@ -41,8 +41,14 @@ const orderIdValue = (alias: string) => `COALESCE(
 )`;
 
 const productValue = (alias: string) => `COALESCE(
-    ${alias}->>'product', ${alias}->>'Product',
-    ${alias}->>'product_name', ${alias}->>'Product Name'
+    ${alias}->>'product_name', ${alias}->>'Product Name',
+    ${alias}->>'product', ${alias}->>'Product'
+)`;
+
+const categoryValue = (alias: string) => `COALESCE(
+    ${alias}->>'category', ${alias}->>'Category',
+    ${alias}->>'product_category', ${alias}->>'Product Category',
+    'Uncategorized'
 )`;
 
 const dateValue = (alias: string) => `COALESCE(
@@ -106,7 +112,7 @@ export const getSalesByCategory = async (req: AuthRequest, res: Response) => {
         const business_id = req.user?.business_id;
         const result = await pool.query(`
             SELECT
-                ${productValue("row_data")} AS product_name,
+                ${categoryValue("row_data")} AS product_name,
                 COALESCE(SUM(${revenueValue("row_data")}), 0) AS total_sales,
                 COALESCE(ROUND(
                     COALESCE(SUM(${revenueValue("row_data")}), 0) * 100
@@ -116,7 +122,7 @@ export const getSalesByCategory = async (req: AuthRequest, res: Response) => {
             FROM uploaded_file_rows
             JOIN uploaded_files USING(file_id)
             WHERE business_id = $1
-            GROUP BY ${productValue("row_data")}
+            GROUP BY ${categoryValue("row_data")}
             ORDER BY total_sales DESC
             LIMIT 5
         `, [business_id]);
