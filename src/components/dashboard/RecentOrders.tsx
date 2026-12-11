@@ -90,7 +90,7 @@ const RecentOrders = () => {
 
                                 {/* Amount */}
                                 <td className="py-4 font-mono text-[13px] font-semibold text-[#111827]">
-                                    {`$${Number(order.total_amount ?? 0).toLocaleString("en-US", {
+                                    {`$Rs. ${Number(order.total_amount ?? 0).toLocaleString("en-US", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                     })}`}
