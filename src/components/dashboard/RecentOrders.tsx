@@ -19,7 +19,7 @@ const arr = [
 ]
 
 type recentOrdersType = {
-    id: number
+    id: string
     name: string
     total_amount: number | null
     status: string
