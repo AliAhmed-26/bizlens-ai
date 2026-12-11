@@ -53,3 +53,14 @@ export const fetchDocumentsKPIs = async () => {
 
     return response;
 };
+
+export const retryDocument = async (fileID: number) => {
+    const response = await apiFetch(`/api/document/${fileID}/retry`, {
+        method: "POST",
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || "Document reprocessing failed");
+    }
+    return data;
+};
