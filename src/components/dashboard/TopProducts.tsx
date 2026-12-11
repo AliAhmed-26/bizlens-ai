@@ -64,14 +64,14 @@ const TopProducts = () => {
                             </p>
 
                             <p className="mt-1 text-[12px] text-[#8a8ba3]">
-                                {product.total_quantity.toLocaleString("en-US")} units sold
+                                {Number(product.total_quantity ?? 0).toLocaleString("en-US")} units sold
                             </p>
                         </div>
 
                         {/* Revenue */}
                         <div className="shrink-0 text-right">
                             <p className="text-[14px] font-semibold text-[#111827]">
-                                ${product.total_revenue.toLocaleString("en-US", {
+                                ${Number(product.total_revenue ?? 0).toLocaleString("en-US", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                 })}
