@@ -1,5 +1,6 @@
 from flask import Blueprint, request, jsonify
 from rag.pipeline import ingestFile
+import traceback
 
 ingest_blueprint = Blueprint("ingest", __name__)
 
@@ -26,6 +27,7 @@ def ingestRoute():
         }), 200
     except Exception as error:
         print("File Ingestion Error:", error)
+        traceback.print_exc()
         return jsonify({
             "message": "File ingestion failed"
         }), 500
