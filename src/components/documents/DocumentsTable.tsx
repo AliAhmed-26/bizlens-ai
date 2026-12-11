@@ -22,11 +22,24 @@ const DocumentsTable = ({ documentMetaData, onDeleteSuccess }: documentsTablePro
 
 
     const [idState, setIdState] = useState<number>(0)
-    const [isViewOpen, setIsViewOpen] = useState<boolean>(false)\n    const [retryingId, setRetryingId] = useState<number | null>(null)
+    const [isViewOpen, setIsViewOpen] = useState<boolean>(false)
+    const [retryingId, setRetryingId] = useState<number | null>(null)
 
 
 
-    const handleRetryDocument = async (fileID: number) => {\n        try {\n            setRetryingId(fileID);\n            await retryDocument(fileID);\n            onDeleteSuccess();\n        } catch (error) {\n            alert(error instanceof Error ? error.message : "Reprocessing failed");\n        } finally {\n            setRetryingId(null);\n        }\n    };\n\n    const handleDeleteDocument = async (file_id_arg: number) => {
+    const handleRetryDocument = async (fileID: number) => {
+        try {
+            setRetryingId(fileID);
+            await retryDocument(fileID);
+            onDeleteSuccess();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : "Reprocessing failed");
+        } finally {
+            setRetryingId(null);
+        }
+    };
+
+    const handleDeleteDocument = async (file_id_arg: number) => {
         const response = await fetchDeleteData(file_id_arg)
         if (response.isDeleted) {
             onDeleteSuccess()
